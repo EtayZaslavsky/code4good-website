@@ -142,14 +142,16 @@ with sync_playwright() as p:
                 check(('תודה' in status.inner_text()) == (lang == 'he'), f'{vp_name}/{lang}: status message in wrong language')
                 rows = db_rows()
                 check(len(rows) == n_rows + 1, f'{vp_name}/{lang}/{ans}: no new row in the database')
-                row = rows[-1]; stored = {**row['data'], 'name': row['name'], 'email': row['email'], 'phone': row['phone']}
-                check(row['form'] == 'student', 'wrong form column')
+                stored = rows[-1]
+                check(stored['form'] == 'student', 'stored in the wrong table')
                 for k, v in s.items():
-                    want = int(v) if k in GRADES else (norm(v) or None)  # empty optional answers are not stored
-                    check(stored.get(k) == want, f'{vp_name}/{lang}: stored {k} {stored.get(k)!r} != {want!r}')
+                    if k in GRADES or k == 'year': want = int(v)
+                    elif k in CONDS: want = (v == 'yes')            # yes/no columns are booleans
+                    else: want = norm(v) or None                    # empty optional answers are NULL
+                    check(stored.get(k) == want, f'{vp_name}/{lang}: column {k} = {stored.get(k)!r}, expected {want!r}')
                 for fld in hidden:
                     for nme in (GRADES if fld == 'grade_intro' else [fld]):
-                        check(nme not in stored, f'{vp_name}/{ans}: hidden field {nme} was stored')
+                        check(stored.get(nme) is None, f'{vp_name}/{ans}: hidden field {nme} was stored')
                 check('access_key' not in stored and 'botcheck' not in stored, 'secret/honeypot stored')
                 check(f.locator('[name=name]').input_value() == '', 'form not reset')
                 check(not f.locator('[name=industry_roles]').is_visible(), 'conditional rows not hidden after reset')

@@ -4,15 +4,18 @@
 // Usage: node tests/dev-server.mjs [port]   (prints "listening <port>")
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
 import { handleRegistration } from '../lib/registration.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const db = new PGlite();
-await db.exec(readFileSync(path.join(ROOT, 'db/schema.sql'), 'utf8'));
+const client = new PGlite();
+const db = drizzle({ client });
+await migrate(db, { migrationsFolder: path.join(ROOT, 'drizzle') });
+const TABLES = { student: 'student_registrations', teamlead: 'teamlead_registrations', ngo: 'ngo_registrations', mentor: 'mentor_registrations' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 const server = http.createServer(async (req, res) => {
@@ -26,8 +29,14 @@ const server = http.createServer(async (req, res) => {
       const r = await handleRegistration({ method: req.method, headers: req.headers, body: raw, ip }, db);
       return send(r.status, r.body);
     }
-    if (url.pathname === '/__test/rows') return send(200, (await db.query('select * from registrations order by id')).rows);
-    if (url.pathname === '/__test/reset') { await db.exec('truncate registrations'); return send(200, { ok: true }); }
+    // All rows from every form table, oldest first, each tagged with its form.
+    if (url.pathname === '/__test/rows') {
+      const all = [];
+      for (const [form, t] of Object.entries(TABLES)) for (const r of (await client.query(`select * from ${t}`)).rows) all.push({ form, ...r });
+      all.sort((a, b) => new Date(a.created_at) - new Date(b.created_at) || a.id - b.id);
+      return send(200, all);
+    }
+    if (url.pathname === '/__test/reset') { await client.exec(`truncate ${Object.values(TABLES).join(', ')}`); return send(200, { ok: true }); }
     const file = path.join(ROOT, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname));
     if (!file.startsWith(ROOT)) return send(403, 'forbidden', 'text/plain');
     return send(200, await readFile(file), TYPES[path.extname(file)] || 'application/octet-stream');

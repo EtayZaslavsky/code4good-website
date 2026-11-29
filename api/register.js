@@ -1,15 +1,11 @@
 // Vercel serverless function: POST /api/register
-// Env: DATABASE_URL (Neon connection string), IP_HASH_SALT (any random string).
+// Env: DATABASE_URL (Neon connection string), IP_HASH_SALT (random secret).
 import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
 import { handleRegistration } from '../lib/registration.js';
 
-let sql;
-const db = {
-  query: (text, params) => {
-    sql ??= neon(process.env.DATABASE_URL);
-    return sql.query(text, params);
-  },
-};
+let db;
+const getDb = () => (db ??= drizzle({ client: neon(process.env.DATABASE_URL) }));
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -18,7 +14,7 @@ export default async function handler(req, res) {
   try {
     const { status, body } = await handleRegistration(
       { method: req.method, headers: req.headers, body: req.body, ip },
-      db,
+      getDb(),
       { salt: process.env.IP_HASH_SALT || '' }
     );
     res.status(status).json(body);

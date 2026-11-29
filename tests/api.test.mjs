@@ -1,20 +1,26 @@
-// API tests: the real handler against a real Postgres (PGlite, in memory).
+// API tests: the real handler + Drizzle against a real Postgres (PGlite, in memory),
+// with the schema created by the same migrations that run in production.
 // Run: npm test
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
 import { handleRegistration, RATE_LIMIT } from '../lib/registration.js';
 
-const db = new PGlite();
-await db.exec(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
-beforeEach(() => db.exec('truncate registrations'));
+const client = new PGlite();
+const db = drizzle({ client });
+await migrate(db, { migrationsFolder: new URL('../drizzle', import.meta.url).pathname });
+const T = { student: 'student_registrations', teamlead: 'teamlead_registrations', ngo: 'ngo_registrations', mentor: 'mentor_registrations' };
+beforeEach(() => client.exec(`truncate ${Object.values(T).join(', ')}`));
 
 const HOST = 'c4g.example';
 const H = { host: HOST, origin: `https://${HOST}`, 'content-type': 'application/json', 'user-agent': 'test' };
 const call = (form, data, { headers = H, method = 'POST', ip, raw } = {}) =>
   handleRegistration({ method, headers, ip, body: raw ?? JSON.stringify({ form, data }) }, db);
-const rows = async () => (await db.query('select * from registrations order by id')).rows;
+const rows = async (form = 'student') => (await client.query(`select * from ${T[form]} order by id`)).rows;
+const total = async () => (await Promise.all(Object.keys(T).map(rows))).flat().length;
 
 const base = { name: 'דנה כהן', phone: '050-1234567', email: 'dana@post.runi.ac.il' };
 const student = (o = {}) => ({
@@ -31,10 +37,12 @@ const forms = {
 
 test('valid submission for each form is stored', async () => {
   for (const [form, data] of Object.entries(forms)) assert.equal((await call(form, data)).status, 201, form);
-  const r = await rows();
-  assert.deepEqual(r.map((x) => x.form), ['student', 'teamlead', 'ngo', 'mentor']);
-  assert.equal(r[0].name, 'דנה כהן'); assert.equal(r[0].data.industry_roles, 'Backend intern');
-  assert.equal(r[0].data.name, undefined, 'contact fields are columns, not duplicated in data');
+  for (const form of Object.keys(T)) assert.equal((await rows(form)).length, 1, form);
+  const [st] = await rows('student');
+  assert.equal(st.name, 'דנה כהן'); assert.equal(st.industry_roles, 'Backend intern');
+  assert.equal(st.year, 2); assert.equal(st.industry_exp, true); assert.equal(st.tech_lead, false);
+  assert.equal(st.side_project, null); assert.equal(st.track, 'CS-Single');
+  assert.equal((await rows('mentor'))[0].availability, 'semester');
 });
 
 // ---------- XSS / injection payloads are stored inert and never echoed ----------
@@ -49,13 +57,13 @@ test('XSS/SQL payloads are stored verbatim, not executed, never echoed', async (
     assert.equal(res.status, 201, p);
     assert(!JSON.stringify(res.body).includes(p.slice(0, 5)) || p.length < 5, 'response must not echo input');
   }
-  const r = await rows();
+  const r = await rows('ngo');
   assert.equal(r.length, PAYLOADS.length, 'table still exists and has every row');
-  r.forEach((row, i) => assert.equal(row.data.org_name, PAYLOADS[i].replace(/\r\n?/g, '\n').trim()));
+  r.forEach((row, i) => assert.equal(row.org_name, PAYLOADS[i].replace(/\r\n?/g, '\n').trim()));
 });
 test('null bytes are stripped (Postgres would reject them)', async () => {
   assert.equal((await call('ngo', { ...forms.ngo, need: 'a\u0000b' })).status, 201);
-  assert.equal((await rows())[0].data.need, 'ab');
+  assert.equal((await rows('ngo'))[0].need, 'ab');
 });
 test('error responses list field names only, never values', async () => {
   const res = await call('student', student({ links: 'javascript:alert(document.cookie)' }));
@@ -95,7 +103,7 @@ for (const [label, data] of Object.entries(invalid)) {
   test(`rejected: ${label}`, async () => {
     for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
     assert.equal((await call('student', data)).status, 400);
-    assert.equal((await rows()).length, 0);
+    assert.equal(await total(), 0);
   });
 }
 test('accepted: grades path and side-project path', async () => {
@@ -104,7 +112,8 @@ test('accepted: grades path and side-project path', async () => {
   assert.equal((await call('student', g)).status, 201);
   const pr = student({ industry_exp: 'no', side_project: 'yes', project_details: 'bot' }); delete pr.industry_roles;
   assert.equal((await call('student', pr)).status, 201);
-  assert.equal((await rows())[0].data.grade_c, 0);
+  assert.equal((await rows())[0].grade_c, 0);
+  assert.equal((await rows())[0].grade_adv, 100);
 });
 
 // ---------- request-level protections ----------
@@ -118,18 +127,19 @@ for (const [label, origin] of [['other site', 'https://evil.com'], ['lookalike',
   test(`cross-site request blocked: ${label}`, async () => {
     const headers = { ...H }; if (origin === undefined) delete headers.origin; else headers.origin = origin;
     assert.equal((await call('ngo', forms.ngo, { headers })).status, 403);
-    assert.equal((await rows()).length, 0);
+    assert.equal(await total(), 0);
   });
 }
 test('honeypot: reports success, stores nothing', async () => {
   assert.equal((await call('ngo', { ...forms.ngo, botcheck: 'on' })).status, 200);
-  assert.equal((await rows()).length, 0);
+  assert.equal(await total(), 0);
 });
-test('rate limit per IP, IP stored only as a hash', async () => {
-  for (let i = 0; i < RATE_LIMIT.max; i++) assert.equal((await call('ngo', forms.ngo, { ip: '1.2.3.4' })).status, 201);
+test('rate limit per IP across all forms, IP stored only as a hash', async () => {
+  const order = Object.keys(forms);
+  for (let i = 0; i < RATE_LIMIT.max; i++) { const f = order[i % 4]; assert.equal((await call(f, forms[f], { ip: '1.2.3.4' })).status, 201); }
   assert.equal((await call('ngo', forms.ngo, { ip: '1.2.3.4' })).status, 429);
   assert.equal((await call('ngo', forms.ngo, { ip: '5.6.7.8' })).status, 201, 'other IPs unaffected');
-  const r = await rows();
+  const r = (await Promise.all(Object.keys(T).map(rows))).flat();
   assert(r.every((x) => /^[0-9a-f]{64}$/.test(x.ip_hash) && !JSON.stringify(x).includes('1.2.3.4')));
 });
 
@@ -140,3 +150,29 @@ test('replays every payload captured from the browser test', { skip: !existsSync
   for (const p of payloads) assert.equal((await call(p.form, p.data)).status, 201, JSON.stringify(p).slice(0, 200));
   assert.equal((await rows()).length, payloads.length);
 });
+
+// ---------- the database itself also rejects bad data (defence in depth) ----------
+const direct = (cols, vals) => client.query(
+  `insert into student_registrations (name, phone, email, track, year, industry_exp, leadership_exp, tech_lead, product_lead, task_preferences, motivation, one_liner, links${cols})
+   values ('n','0501234567','a@b.co','CS-Single',2,true,false,false,false,'t','m','o','https://x.co'${vals})`);
+test('DB accepts a valid direct insert', async () => { await direct('', ''); assert.equal((await rows()).length, 1); });
+for (const [label, cols, vals] of [
+  ['year out of range', '', '', ],
+  ['grade 101', ', grade_intro', ', 101'],
+  ['grade -1', ', grade_ds', ', -1'],
+  ['javascript: link', '', ''],
+  ['unknown track', '', ''],
+  ['over-long one_liner', '', ''],
+]) {
+  test(`DB rejects: ${label}`, async () => {
+    let q = { cols, vals };
+    const sqlFor = {
+      'year out of range': () => client.query(`update student_registrations set year = 9`),
+      'javascript: link': () => client.query(`update student_registrations set links = 'javascript:alert(1)'`),
+      'unknown track': () => client.query(`update student_registrations set track = 'Hacker'`),
+      'over-long one_liner': () => client.query(`update student_registrations set one_liner = repeat('x', 301)`),
+    }[label];
+    await direct('', '');
+    await assert.rejects(sqlFor ? sqlFor() : direct(q.cols, q.vals));
+  });
+}
