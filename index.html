@@ -361,6 +361,13 @@
   .form-status.ok{color:var(--teal-600);}
   .form-status.err{color:#b91c1c;}
   .reg-form button[type="submit"]:disabled{opacity:.6;cursor:not-allowed;}
+  .form-row .choice{display:flex;gap:22px;flex-wrap:wrap;}
+  .form-row .choice label{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;cursor:pointer;}
+  .form-row .choice input{width:auto;accent-color:var(--teal-500);}
+  .form-row.cond{display:none;padding-inline-start:14px;border-inline-start:3px solid var(--teal-500);}
+  .form-row.cond.show{display:block;}
+  .grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+  .grades label{font-weight:500;font-size:.82rem;}
 
   /* ---------- FOOTER ---------- */
   footer{background:var(--dark);color:rgba(255,255,255,.6);padding:70px 0 30px;}
@@ -740,7 +747,7 @@
         <div class="join-icon">🎓</div>
         <h3 class="i18n" data-he="סטודנטים למדעי המחשב" data-en="CS Students">סטודנטים למדעי המחשב</h3>
         <p class="i18n" data-he="הצטרפו לתוכנית ורכשו ניסיון מעשי בפיתוח מוצר מקצה לקצה, בעבודה צוותית עם מנטורים מהתעשייה, ותרמו אימפקט אמיתי לחברה הישראלית." data-en="Join the program and gain hands-on, end-to-end product development experience, working with industry mentors, while creating real impact on Israeli society.">הצטרפו לתוכנית ורכשו ניסיון מעשי בפיתוח מוצר מקצה לקצה, בעבודה צוותית עם מנטורים מהתעשייה, ותרמו אימפקט אמיתי לחברה הישראלית.</p>
-        <a href="mailto:code4good.idc@gmail.com" class="btn btn-white"><span class="i18n" data-he="להרשמה" data-en="Apply Now">להרשמה</span></a>
+        <a href="#form-student" class="btn btn-white"><span class="i18n" data-he="להרשמה" data-en="Apply Now">להרשמה</span></a>
       </div>
       <div class="join-card light reveal">
         <div class="join-icon">🧭</div>
@@ -763,6 +770,107 @@
     </div>
 
     <div class="forms-wrap">
+      <form class="reg-form reveal" id="form-student" data-form-name="Student">
+        <input type="hidden" name="access_key" value="a16ba057-1b83-474e-adb6-bd65a402be34">
+        <input type="hidden" name="subject" value="Code4Good: New Student Registration">
+        <input type="hidden" name="from_name" value="Code4Good Website">
+        <h3 class="i18n" data-he="הרשמה כסטודנט/ית" data-en="Student Registration">הרשמה כסטודנט/ית</h3>
+        <p class="i18n form-sub" data-he="ספרו לנו קצת עליכם ונחזור אליכם בהקדם." data-en="Tell us a bit about yourself and we'll get back to you soon.">ספרו לנו קצת עליכם ונחזור אליכם בהקדם.</p>
+        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+        <div class="form-row">
+          <label class="i18n" data-he="שם מלא" data-en="Full name">שם מלא</label>
+          <input type="text" name="name" required>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="טלפון" data-en="Phone">טלפון</label>
+          <input type="tel" name="phone" required>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="אימייל" data-en="Email">אימייל</label>
+          <input type="email" name="email" required>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="מסלול" data-en="Track">מסלול</label>
+          <select name="track" required><option value="" class="i18n" data-he="בחרו מסלול" data-en="Select a track">בחרו מסלול</option><option value="CS-Entrepreneurship" class="i18n" data-he="מדמ&quot;ח-יזמות" data-en="CS & Entrepreneurship">מדמ"ח-יזמות</option><option value="CS-Cognition" class="i18n" data-he="מדמ&quot;ח-קוגניציה" data-en="CS & Cognition">מדמ"ח-קוגניציה</option><option value="CS-Single" class="i18n" data-he="מדמ&quot;ח חד-חוגי" data-en="CS (single major)">מדמ"ח חד-חוגי</option></select>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="שנה" data-en="Year">שנה</label>
+          <select name="year" required><option value="" class="i18n" data-he="בחרו שנה" data-en="Select a year">בחרו שנה</option><option value="1" class="i18n" data-he="שנה א'" data-en="1st year">שנה א'</option><option value="2" class="i18n" data-he="שנה ב'" data-en="2nd year">שנה ב'</option><option value="3" class="i18n" data-he="שנה ג'" data-en="3rd year">שנה ג'</option><option value="4" class="i18n" data-he="שנה ד'" data-en="4th year">שנה ד'</option></select>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="האם עבדת בעבר בתעשייה בתפקיד פיתוח?" data-en="Have you worked in the industry in a development role?">האם עבדת בעבר בתעשייה בתפקיד פיתוח?</label>
+          <div class="choice"><label><input type="radio" name="industry_exp" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="industry_exp" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
+        </div>
+        <div class="form-row cond" data-when="industry_exp=yes">
+          <label class="i18n" data-he="תאר בקצרה את התפקיד או התפקידים שעשית." data-en="Briefly describe the role(s) you held.">תאר בקצרה את התפקיד או התפקידים שעשית.</label>
+          <textarea name="industry_roles" required></textarea>
+        </div>
+        <div class="form-row cond" data-when="industry_exp=no">
+          <label class="i18n" data-he="האם עשית פרויקט משמעותי מבחינה טכנולוגית, מעבר לתרגילים בלימודים?" data-en="Have you built a technologically significant project, beyond coursework?">האם עשית פרויקט משמעותי מבחינה טכנולוגית, מעבר לתרגילים בלימודים?</label>
+          <div class="choice"><label><input type="radio" name="side_project" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="side_project" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
+        </div>
+        <div class="form-row cond" data-when="industry_exp=no&side_project=yes">
+          <label class="i18n" data-he="ספר על הפרויקט, על הטכנולוגיות שהשתמשת בהן ומה עשית איתן." data-en="Tell us about the project, the technologies you used, and what you did with them.">ספר על הפרויקט, על הטכנולוגיות שהשתמשת בהן ומה עשית איתן.</label>
+          <textarea name="project_details" required></textarea>
+        </div>
+        <div class="form-row cond" data-when="industry_exp=no&side_project=no">
+          <label class="i18n" data-he="ציין את הציון שקיבלת בכל אחד מהקורסים:" data-en="Enter your grade in each of these courses:">ציין את הציון שקיבלת בכל אחד מהקורסים:</label>
+          <div class="grades"><label><span class="i18n" data-he="מבוא לתכנות" data-en="Intro to Programming">מבוא לתכנות</span><input type="number" name="grade_intro" min="0" max="100" required></label><label><span class="i18n" data-he="מבני נתונים" data-en="Data Structures">מבני נתונים</span><input type="number" name="grade_ds" min="0" max="100" required></label><label><span class="i18n" data-he="תכנות בשפת C" data-en="C Programming">תכנות בשפת C</span><input type="number" name="grade_c" min="0" max="100" required></label><label><span class="i18n" data-he="תכנות מתקדם" data-en="Advanced Programming">תכנות מתקדם</span><input type="number" name="grade_adv" min="0" max="100" required></label><label><span class="i18n" data-he="אלגוריתמים" data-en="Algorithms">אלגוריתמים</span><input type="number" name="grade_algo" min="0" max="100" required></label></div>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="יש לך מידע נוסף שחשוב לנו לדעת על היכולת המקצועית שלך? (למשל: קורסים, פרויקטים, כישורים טכניים, יכולות למידה או עבודה בצוות)" data-en="Anything else we should know about your professional abilities? (e.g. courses, projects, technical skills, learning ability or teamwork)">יש לך מידע נוסף שחשוב לנו לדעת על היכולת המקצועית שלך? (למשל: קורסים, פרויקטים, כישורים טכניים, יכולות למידה או עבודה בצוות)</label>
+          <textarea name="extra_skills"></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="האם יש לך ניסיון בהובלת אנשים או בניהול משימות? (לדוגמה: הובלת פרויקט, תפקיד בצבא, ריכוז פעילות או ניהול צוות קטן)" data-en="Do you have experience leading people or managing tasks? (e.g. leading a project, a military role, coordinating an activity or managing a small team)">האם יש לך ניסיון בהובלת אנשים או בניהול משימות? (לדוגמה: הובלת פרויקט, תפקיד בצבא, ריכוז פעילות או ניהול צוות קטן)</label>
+          <div class="choice"><label><input type="radio" name="leadership_exp" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="leadership_exp" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
+        </div>
+        <div class="form-row cond" data-when="leadership_exp=yes">
+          <label class="i18n" data-he="פרט." data-en="Please elaborate.">פרט.</label>
+          <textarea name="leadership_details" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="האם תרצה להוביל צוות מבחינה טכנולוגית?" data-en="Would you like to be a team's technical lead?">האם תרצה להוביל צוות מבחינה טכנולוגית?</label>
+          <div class="choice"><label><input type="radio" name="tech_lead" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="tech_lead" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
+        </div>
+        <div class="form-row cond" data-when="tech_lead=yes">
+          <label class="i18n" data-he="תאר בקצרה למה אתה המועמד המתאים להיות מוביל טכנולוגי של צוות." data-en="Briefly describe why you are the right candidate to be a team's technical lead.">תאר בקצרה למה אתה המועמד המתאים להיות מוביל טכנולוגי של צוות.</label>
+          <textarea name="tech_lead_why" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="האם תרצה להתמודד על הניהול המוצרי של הצוות? תידרש לעבוד יותר משאר הצוות." data-en="Would you like to run for the team's product lead? It requires more work than the rest of the team.">האם תרצה להתמודד על הניהול המוצרי של הצוות? תידרש לעבוד יותר משאר הצוות.</label>
+          <div class="choice"><label><input type="radio" name="product_lead" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="product_lead" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
+        </div>
+        <div class="form-row cond" data-when="product_lead=yes">
+          <label class="i18n" data-he="למה לדעתך אתה מתאים לשמש כמוביל צוות בתוכנית?" data-en="Why do you think you are a good fit to lead a team in the program?">למה לדעתך אתה מתאים לשמש כמוביל צוות בתוכנית?</label>
+          <textarea name="product_lead_why" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?" data-en="What kind of tasks would you like to do as a volunteer? (e.g. development, research, product specification, team management or working with the NGO) Are there technologies or fields that especially interest you?">איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?</label>
+          <textarea name="task_preferences" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="מה מניע אותך להצטרף לפרויקט, ומה היית רוצה להפיק מההתנדבות?" data-en="What motivates you to join, and what would you like to gain from volunteering?">מה מניע אותך להצטרף לפרויקט, ומה היית רוצה להפיק מההתנדבות?</label>
+          <textarea name="motivation" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="תאר את עצמך במשפט." data-en="Describe yourself in one sentence.">תאר את עצמך במשפט.</label>
+          <input type="text" name="one_liner" required>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="קישור ללינקדאין. אם אין לך לינקדאין, צרף קישור לקורות החיים." data-en="LinkedIn link. If you don't have LinkedIn, add a link to your CV.">קישור ללינקדאין. אם אין לך לינקדאין, צרף קישור לקורות החיים.</label>
+          <input type="url" name="links" placeholder="https://" dir="ltr" required>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="אם יש משהו נוסף שהיית רוצה לציין, זה המקום :)" data-en="Anything else you'd like to add? This is the place :)">אם יש משהו נוסף שהיית רוצה לציין, זה המקום :)</label>
+          <textarea name="anything_else"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary"><span class="i18n" data-he="שליחה" data-en="Submit">שליחה</span></button>
+          <span class="form-status"></span>
+        </div>
+      </form>
+
       <form class="reg-form reveal" id="form-teamlead" data-form-name="Team Lead">
         <input type="hidden" name="access_key" value="a16ba057-1b83-474e-adb6-bd65a402be34">
         <input type="hidden" name="subject" value="Code4Good: New Team Lead Registration">
@@ -970,7 +1078,41 @@
     openForm(location.hash.slice(1));
   }
 
+  // ---------- conditional questions ----------
+  // A .cond row is shown when every "name=value" pair in data-when matches a checked radio.
+  // Hidden rows have their inputs disabled, so they are neither required nor submitted.
+  function updateConditions(form){
+    form.querySelectorAll('.form-row.cond').forEach(row=>{
+      const show = row.dataset.when.split('&').every(pair=>{
+        const [name, value] = pair.split('=');
+        const checked = form.querySelector(`input[name="${name}"]:checked`);
+        return checked && checked.value === value && !checked.disabled;
+      });
+      row.classList.toggle('show', show);
+      row.querySelectorAll('input,textarea,select').forEach(el=>{ el.disabled = !show; });
+    });
+  }
+  document.querySelectorAll('.reg-form').forEach(form=>{
+    if(!form.querySelector('.form-row.cond')) return;
+    form.addEventListener('change', ()=>updateConditions(form));
+    updateConditions(form);
+  });
+
   // ---------- registration forms ----------
+  // Google Apps Script web-app URL (see apps-script/registrations.gs). Empty = email only.
+  const SHEET_ENDPOINT = '';
+  async function saveToSheet(form, fd){
+    if(fd.has('botcheck')) return; // honeypot ticked: a bot, don't store it
+    const body = new URLSearchParams();
+    body.append('form_name', form.dataset.formName || form.id);
+    for(const [k, v] of fd.entries()){
+      if(k === 'access_key' || k === 'botcheck' || k === 'subject' || k === 'from_name') continue;
+      body.append(k, v);
+    }
+    // Apps Script doesn't send CORS headers, so the response is opaque: a resolved
+    // fetch means the request reached Google; a network failure rejects.
+    await fetch(SHEET_ENDPOINT, { method:'POST', mode:'no-cors', body });
+  }
   const formMessages = {
     ok: { he:'תודה! הפרטים נשלחו בהצלחה, נחזור אליכם בקרוב.', en:"Thanks! Your details were submitted. We'll be in touch soon." },
     err: { he:'משהו השתבש. נסו שוב או שלחו מייל ל-code4good.idc@gmail.com', en:'Something went wrong. Please try again or email code4good.idc@gmail.com' },
@@ -983,14 +1125,19 @@
       btn.disabled = true;
       status.classList.remove('show','ok','err');
       try{
-        const res = await fetch('https://api.web3forms.com/submit', {
+        const fd = new FormData(form);
+        // Two destinations in parallel: the Google Sheet (the record we work from)
+        // and Web3Forms (an email notification). Success if either one accepted it.
+        const toSheet = SHEET_ENDPOINT ? saveToSheet(form, fd) : Promise.reject(new Error('no sheet endpoint'));
+        const toEmail = fetch('https://api.web3forms.com/submit', {
           method:'POST',
           headers:{ 'Accept':'application/json' },
-          body: new FormData(form),
-        });
-        const data = await res.json();
-        if(!data.success) throw new Error(data.message || 'submit failed');
+          body: fd,
+        }).then(r=>r.json()).then(data=>{ if(!data.success) throw new Error(data.message || 'submit failed'); });
+        const results = await Promise.allSettled([toSheet, toEmail]);
+        if(!results.some(r=>r.status === 'fulfilled')) throw new Error('all destinations failed');
         form.reset();
+        if(form.querySelector('.form-row.cond')) updateConditions(form);
         status.textContent = formMessages.ok[lang];
         status.classList.add('show','ok');
       }catch(err){
