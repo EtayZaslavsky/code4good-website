@@ -859,7 +859,7 @@
         </div>
         <div class="form-row">
           <label class="i18n" data-he="קישור ללינקדאין. אם אין לך לינקדאין, צרף קישור לקורות החיים." data-en="LinkedIn link. If you don't have LinkedIn, add a link to your CV.">קישור ללינקדאין. אם אין לך לינקדאין, צרף קישור לקורות החיים.</label>
-          <input type="url" name="links" placeholder="https://" dir="ltr" required>
+          <input type="url" name="links" placeholder="https://" dir="ltr" pattern="[Hh][Tt][Tt][Pp][Ss]?://.+" required>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="אם יש משהו נוסף שהיית רוצה לציין, זה המקום :)" data-en="Anything else you'd like to add? This is the place :)">אם יש משהו נוסף שהיית רוצה לציין, זה המקום :)</label>
@@ -1099,19 +1099,20 @@
   });
 
   // ---------- registration forms ----------
-  // Google Apps Script web-app URL (see apps-script/registrations.gs). Empty = email only.
-  const SHEET_ENDPOINT = '';
-  async function saveToSheet(form, fd){
+  // Saves to our database through the serverless function in api/register.js.
+  async function saveToDb(form, fd){
     if(fd.has('botcheck')) return; // honeypot ticked: a bot, don't store it
-    const body = new URLSearchParams();
-    body.append('form_name', form.dataset.formName || form.id);
+    const data = {};
     for(const [k, v] of fd.entries()){
-      if(k === 'access_key' || k === 'botcheck' || k === 'subject' || k === 'from_name') continue;
-      body.append(k, v);
+      if(k === 'access_key' || k === 'subject' || k === 'from_name') continue;
+      data[k] = String(v);
     }
-    // Apps Script doesn't send CORS headers, so the response is opaque: a resolved
-    // fetch means the request reached Google; a network failure rejects.
-    await fetch(SHEET_ENDPOINT, { method:'POST', mode:'no-cors', body });
+    const res = await fetch('/api/register', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ form: form.id.replace(/^form-/, ''), data }),
+    });
+    if(!res.ok) throw new Error('db save failed: ' + res.status);
   }
   const formMessages = {
     ok: { he:'תודה! הפרטים נשלחו בהצלחה, נחזור אליכם בקרוב.', en:"Thanks! Your details were submitted. We'll be in touch soon." },
@@ -1126,15 +1127,15 @@
       status.classList.remove('show','ok','err');
       try{
         const fd = new FormData(form);
-        // Two destinations in parallel: the Google Sheet (the record we work from)
+        // Two destinations in parallel: our database (the record we work from)
         // and Web3Forms (an email notification). Success if either one accepted it.
-        const toSheet = SHEET_ENDPOINT ? saveToSheet(form, fd) : Promise.reject(new Error('no sheet endpoint'));
+        const toDb = saveToDb(form, fd);
         const toEmail = fetch('https://api.web3forms.com/submit', {
           method:'POST',
           headers:{ 'Accept':'application/json' },
           body: fd,
         }).then(r=>r.json()).then(data=>{ if(!data.success) throw new Error(data.message || 'submit failed'); });
-        const results = await Promise.allSettled([toSheet, toEmail]);
+        const results = await Promise.allSettled([toDb, toEmail]);
         if(!results.some(r=>r.status === 'fulfilled')) throw new Error('all destinations failed');
         form.reset();
         if(form.querySelector('.form-row.cond')) updateConditions(form);
