@@ -4,6 +4,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
@@ -11,7 +12,7 @@ import { handleRegistration, RATE_LIMIT } from '../lib/registration.js';
 
 const client = new PGlite();
 const db = drizzle({ client });
-await migrate(db, { migrationsFolder: new URL('../drizzle', import.meta.url).pathname });
+await migrate(db, { migrationsFolder: fileURLToPath(new URL('../drizzle', import.meta.url)) });
 const T = { student: 'student_registrations', teamlead: 'teamlead_registrations', ngo: 'ngo_registrations', mentor: 'mentor_registrations' };
 beforeEach(() => client.exec(`truncate ${Object.values(T).join(', ')}`));
 
@@ -25,12 +26,12 @@ const total = async () => (await Promise.all(Object.keys(T).map(rows))).flat().l
 const base = { name: 'דנה כהן', phone: '050-1234567', email: 'dana@post.runi.ac.il' };
 const student = (o = {}) => ({
   ...base, track: 'CS-Single', year: '2', industry_exp: 'yes', industry_roles: 'Backend intern',
-  leadership_exp: 'no', tech_lead: 'no', product_lead: 'no',
+  leadership_exp: 'no', product_lead: 'no',
   task_preferences: 'פיתוח', motivation: 'impact', one_liner: 'curious', links: 'https://www.linkedin.com/in/x', ...o,
 });
 const forms = {
   student: student(),
-  teamlead: { ...base, program: 'שנה ג', experience: 'led a team', links: 'github.com/x' },
+  teamlead: { ...student(), tech_lead_why: 'הובלתי צוותים טכנולוגיים', program: 'שנה ג', experience: 'led a team', teamlead_links: 'github.com/x' },
   ngo: { org_name: 'עמותה', name: 'x', phone: '0501234567', need: 'אתגר' },
   mentor: { name: 'x', phone: '+972501234567', availability: 'semester' },
 };
@@ -40,8 +41,16 @@ test('valid submission for each form is stored', async () => {
   for (const form of Object.keys(T)) assert.equal((await rows(form)).length, 1, form);
   const [st] = await rows('student');
   assert.equal(st.name, 'דנה כהן'); assert.equal(st.industry_roles, 'Backend intern');
-  assert.equal(st.year, 2); assert.equal(st.industry_exp, true); assert.equal(st.tech_lead, false);
+  assert.equal(st.year, 2); assert.equal(st.industry_exp, true); assert.equal(st.tech_lead, null);
+  assert.equal(st.product_lead, false);
   assert.equal(st.side_project, null); assert.equal(st.track, 'CS-Single');
+  const [lead] = await rows('teamlead');
+  assert.equal(lead.year, 2); assert.equal(lead.industry_exp, true);
+  assert.equal(lead.industry_roles, 'Backend intern'); assert.equal(lead.tech_lead, null);
+  assert.equal(lead.product_lead, false); assert.equal(lead.tech_lead_why, forms.teamlead.tech_lead_why);
+  assert.equal(lead.links, 'https://www.linkedin.com/in/x');
+  assert.equal(lead.program, 'שנה ג'); assert.equal(lead.experience, 'led a team');
+  assert.equal(lead.teamlead_links, 'github.com/x');
   assert.equal((await rows('mentor'))[0].availability, 'semester');
 });
 
@@ -88,17 +97,25 @@ const invalid = {
   'bad phone': student({ phone: 'call me' }),
   'bad track': student({ track: 'Hacker' }),
   'bad year': student({ year: '7' }),
-  'bad yes/no': student({ tech_lead: 'maybe' }),
+  'bad yes/no': student({ product_lead: 'maybe' }),
+  'removed technical lead yes/no field': student({ tech_lead: 'no' }),
+  'removed technical lead follow-up from student form': student({ tech_lead_why: 'answer' }),
   'missing conditional answer': student({ industry_roles: '' }),
   'answer to hidden question': student({ side_project: 'yes' }),
   'no-industry without side_project': student({ industry_exp: 'no', industry_roles: undefined }),
   'grades missing': student({ industry_exp: 'no', industry_roles: undefined, side_project: 'no' }),
   'grade too high': student({ industry_exp: 'no', industry_roles: undefined, side_project: 'no', grade_intro: '101', grade_ds: '90', grade_c: '90', grade_adv: '90', grade_algo: '90' }),
   'grade not a number': student({ industry_exp: 'no', industry_roles: undefined, side_project: 'no', grade_intro: 'A+', grade_ds: '90', grade_c: '90', grade_adv: '90', grade_algo: '90' }),
-  'tech_lead yes without why': student({ tech_lead: 'yes' }),
+  'product lead yes without why': student({ product_lead: 'yes' }),
   'too long': student({ motivation: 'x'.repeat(3001) }),
   'whitespace only': student({ motivation: '   ' }),
 };
+test('team lead technical-lead question is required independently of yes/no', async () => {
+  const { tech_lead_why, ...withoutWhy } = forms.teamlead;
+  assert.equal((await call('teamlead', withoutWhy)).status, 400);
+  assert.equal((await call('teamlead', forms.teamlead)).status, 201);
+  assert.equal((await rows('teamlead'))[0].tech_lead_why, tech_lead_why);
+});
 for (const [label, data] of Object.entries(invalid)) {
   test(`rejected: ${label}`, async () => {
     for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];

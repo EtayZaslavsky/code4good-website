@@ -8,6 +8,27 @@
       "when": 1795976424002,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796233357599,
+      "tag": "0001_misty_catseye",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796234049302,
+      "tag": "0002_thankful_mephisto",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796248224595,
+      "tag": "0003_opposite_alex_wilder",
+      "breakpoints": true
     }
   ]
 }

@@ -18,52 +18,66 @@ const meta = () => ({
   ip_hash: varchar('ip_hash', { length: 64 }),
   user_agent: varchar('user_agent', { length: 300 }),
 });
+const applicationFields = ({ required = false } = {}) => {
+  const field = (column) => required ? column.notNull() : column;
+  return {
+    email: field(varchar('email', { length: 254 })),
+    track: field(studentTrack('track')),
+    year: field(smallint('year')),
+    industry_exp: field(boolean('industry_exp')),
+    industry_roles: varchar('industry_roles', { length: 3000 }),
+    side_project: boolean('side_project'),
+    project_details: varchar('project_details', { length: 3000 }),
+    grade_intro: grade('grade_intro'),
+    grade_ds: grade('grade_ds'),
+    grade_c: grade('grade_c'),
+    grade_adv: grade('grade_adv'),
+    grade_algo: grade('grade_algo'),
+    extra_skills: varchar('extra_skills', { length: 3000 }),
+    leadership_exp: field(boolean('leadership_exp')),
+    leadership_details: varchar('leadership_details', { length: 3000 }),
+    product_lead: boolean('product_lead'),
+    product_lead_why: varchar('product_lead_why', { length: 3000 }),
+    task_preferences: field(varchar('task_preferences', { length: 3000 })),
+    motivation: field(varchar('motivation', { length: 3000 })),
+    one_liner: field(varchar('one_liner', { length: 300 })),
+    links: field(varchar('links', { length: 500 })),
+    anything_else: varchar('anything_else', { length: 3000 }),
+  };
+};
 const grade = (col) => smallint(col);
 const gradeCheck = (t, col) => check(`${col}_range`, sql`${t[col]} between 0 and 100`);
-
-export const students = pgTable('student_registrations', {
-  ...common(),
-  email: varchar('email', { length: 254 }).notNull(),
-  track: studentTrack('track').notNull(),
-  year: smallint('year').notNull(),
-  industry_exp: boolean('industry_exp').notNull(),
-  industry_roles: varchar('industry_roles', { length: 3000 }),
-  side_project: boolean('side_project'),
-  project_details: varchar('project_details', { length: 3000 }),
-  grade_intro: grade('grade_intro'),
-  grade_ds: grade('grade_ds'),
-  grade_c: grade('grade_c'),
-  grade_adv: grade('grade_adv'),
-  grade_algo: grade('grade_algo'),
-  extra_skills: varchar('extra_skills', { length: 3000 }),
-  leadership_exp: boolean('leadership_exp').notNull(),
-  leadership_details: varchar('leadership_details', { length: 3000 }),
-  tech_lead: boolean('tech_lead').notNull(),
-  tech_lead_why: varchar('tech_lead_why', { length: 3000 }),
-  product_lead: boolean('product_lead').notNull(),
-  product_lead_why: varchar('product_lead_why', { length: 3000 }),
-  task_preferences: varchar('task_preferences', { length: 3000 }).notNull(),
-  motivation: varchar('motivation', { length: 3000 }).notNull(),
-  one_liner: varchar('one_liner', { length: 300 }).notNull(),
-  links: varchar('links', { length: 500 }).notNull(),
-  anything_else: varchar('anything_else', { length: 3000 }),
-  ...meta(),
-}, (t) => [
+const applicationChecks = (t) => [
   check('year_range', sql`${t.year} between 1 and 4`),
   ...['grade_intro', 'grade_ds', 'grade_c', 'grade_adv', 'grade_algo'].map((c) => gradeCheck(t, c)),
   check('links_http', sql`${t.links} ~* '^https?://'`),
+];
+
+export const students = pgTable('student_registrations', {
+  ...common(),
+  ...applicationFields({ required: true }),
+  tech_lead: boolean('tech_lead'),
+  tech_lead_why: varchar('tech_lead_why', { length: 3000 }),
+  ...meta(),
+}, (t) => [
+  ...applicationChecks(t),
   index('student_registrations_created_idx').on(t.created_at),
   index('student_registrations_ip_idx').on(t.ip_hash, t.created_at),
 ]);
 
 export const teamLeads = pgTable('teamlead_registrations', {
   ...common(),
-  email: varchar('email', { length: 254 }),
+  ...applicationFields(),
   program: varchar('program', { length: 200 }),
   experience: varchar('experience', { length: 3000 }),
-  links: varchar('links', { length: 500 }),
+  teamlead_links: varchar('teamlead_links', { length: 500 }),
+  tech_lead: boolean('tech_lead'),
+  tech_lead_why: varchar('tech_lead_why', { length: 3000 }),
   ...meta(),
-}, (t) => [index('teamlead_registrations_ip_idx').on(t.ip_hash, t.created_at)]);
+}, (t) => [
+  ...applicationChecks(t),
+  index('teamlead_registrations_ip_idx').on(t.ip_hash, t.created_at),
+]);
 
 export const ngos = pgTable('ngo_registrations', {
   ...common(),

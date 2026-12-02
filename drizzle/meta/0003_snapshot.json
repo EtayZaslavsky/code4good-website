@@ -1,0 +1,793 @@
+{
+  "id": "d47b763a-2d99-4bfb-bb54-82f4534f6f7e",
+  "prevId": "1fc1aa46-d1bd-4c12-9f14-00642c66b596",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.mentor_registrations": {
+      "name": "mentor_registrations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "mentor_registrations_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar(25)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expertise": {
+          "name": "expertise",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "availability": {
+          "name": "availability",
+          "type": "mentor_availability",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "links": {
+          "name": "links",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "mentor_registrations_ip_idx": {
+          "name": "mentor_registrations_ip_idx",
+          "columns": [
+            {
+              "expression": "ip_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ngo_registrations": {
+      "name": "ngo_registrations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "ngo_registrations_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar(25)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "org_name": {
+          "name": "org_name",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "need": {
+          "name": "need",
+          "type": "varchar(5000)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ngo_registrations_ip_idx": {
+          "name": "ngo_registrations_ip_idx",
+          "columns": [
+            {
+              "expression": "ip_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.student_registrations": {
+      "name": "student_registrations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "student_registrations_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar(25)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "track": {
+          "name": "track",
+          "type": "student_track",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "industry_exp": {
+          "name": "industry_exp",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "industry_roles": {
+          "name": "industry_roles",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "side_project": {
+          "name": "side_project",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "project_details": {
+          "name": "project_details",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_intro": {
+          "name": "grade_intro",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_ds": {
+          "name": "grade_ds",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_c": {
+          "name": "grade_c",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_adv": {
+          "name": "grade_adv",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_algo": {
+          "name": "grade_algo",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "extra_skills": {
+          "name": "extra_skills",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "leadership_exp": {
+          "name": "leadership_exp",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "leadership_details": {
+          "name": "leadership_details",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_lead": {
+          "name": "product_lead",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_lead_why": {
+          "name": "product_lead_why",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "task_preferences": {
+          "name": "task_preferences",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "motivation": {
+          "name": "motivation",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "one_liner": {
+          "name": "one_liner",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "links": {
+          "name": "links",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anything_else": {
+          "name": "anything_else",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech_lead": {
+          "name": "tech_lead",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech_lead_why": {
+          "name": "tech_lead_why",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "student_registrations_created_idx": {
+          "name": "student_registrations_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_registrations_ip_idx": {
+          "name": "student_registrations_ip_idx",
+          "columns": [
+            {
+              "expression": "ip_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "year_range": {
+          "name": "year_range",
+          "value": "\"student_registrations\".\"year\" between 1 and 4"
+        },
+        "grade_intro_range": {
+          "name": "grade_intro_range",
+          "value": "\"student_registrations\".\"grade_intro\" between 0 and 100"
+        },
+        "grade_ds_range": {
+          "name": "grade_ds_range",
+          "value": "\"student_registrations\".\"grade_ds\" between 0 and 100"
+        },
+        "grade_c_range": {
+          "name": "grade_c_range",
+          "value": "\"student_registrations\".\"grade_c\" between 0 and 100"
+        },
+        "grade_adv_range": {
+          "name": "grade_adv_range",
+          "value": "\"student_registrations\".\"grade_adv\" between 0 and 100"
+        },
+        "grade_algo_range": {
+          "name": "grade_algo_range",
+          "value": "\"student_registrations\".\"grade_algo\" between 0 and 100"
+        },
+        "links_http": {
+          "name": "links_http",
+          "value": "\"student_registrations\".\"links\" ~* '^https?://'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.teamlead_registrations": {
+      "name": "teamlead_registrations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "teamlead_registrations_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar(25)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "track": {
+          "name": "track",
+          "type": "student_track",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "year": {
+          "name": "year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "industry_exp": {
+          "name": "industry_exp",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "industry_roles": {
+          "name": "industry_roles",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "side_project": {
+          "name": "side_project",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "project_details": {
+          "name": "project_details",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_intro": {
+          "name": "grade_intro",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_ds": {
+          "name": "grade_ds",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_c": {
+          "name": "grade_c",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_adv": {
+          "name": "grade_adv",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "grade_algo": {
+          "name": "grade_algo",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "extra_skills": {
+          "name": "extra_skills",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "leadership_exp": {
+          "name": "leadership_exp",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "leadership_details": {
+          "name": "leadership_details",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_lead": {
+          "name": "product_lead",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_lead_why": {
+          "name": "product_lead_why",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "task_preferences": {
+          "name": "task_preferences",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motivation": {
+          "name": "motivation",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "one_liner": {
+          "name": "one_liner",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "links": {
+          "name": "links",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "anything_else": {
+          "name": "anything_else",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "program": {
+          "name": "program",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "experience": {
+          "name": "experience",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "teamlead_links": {
+          "name": "teamlead_links",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech_lead": {
+          "name": "tech_lead",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech_lead_why": {
+          "name": "tech_lead_why",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "teamlead_registrations_ip_idx": {
+          "name": "teamlead_registrations_ip_idx",
+          "columns": [
+            {
+              "expression": "ip_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "year_range": {
+          "name": "year_range",
+          "value": "\"teamlead_registrations\".\"year\" between 1 and 4"
+        },
+        "grade_intro_range": {
+          "name": "grade_intro_range",
+          "value": "\"teamlead_registrations\".\"grade_intro\" between 0 and 100"
+        },
+        "grade_ds_range": {
+          "name": "grade_ds_range",
+          "value": "\"teamlead_registrations\".\"grade_ds\" between 0 and 100"
+        },
+        "grade_c_range": {
+          "name": "grade_c_range",
+          "value": "\"teamlead_registrations\".\"grade_c\" between 0 and 100"
+        },
+        "grade_adv_range": {
+          "name": "grade_adv_range",
+          "value": "\"teamlead_registrations\".\"grade_adv\" between 0 and 100"
+        },
+        "grade_algo_range": {
+          "name": "grade_algo_range",
+          "value": "\"teamlead_registrations\".\"grade_algo\" between 0 and 100"
+        },
+        "links_http": {
+          "name": "links_http",
+          "value": "\"teamlead_registrations\".\"links\" ~* '^https?://'"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.mentor_availability": {
+      "name": "mentor_availability",
+      "schema": "public",
+      "values": [
+        "semester",
+        "pointintime"
+      ]
+    },
+    "public.student_track": {
+      "name": "student_track",
+      "schema": "public",
+      "values": [
+        "CS-Entrepreneurship",
+        "CS-Cognition",
+        "CS-Single"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

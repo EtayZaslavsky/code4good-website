@@ -506,7 +506,7 @@
           <div>
             <div class="team-name i18n" data-he="שירה מלמוד" data-en="Shira Malamud">Shira Malamud</div>
             <div class="team-role i18n" data-he="מנהלת תוכנית שותפה" data-en="Program Co-Manager">מנהלת תוכנית שותפה</div>
-            <div class="team-bio i18n" data-he="שירתה כמפעילת תקשורת טכנית בחיל המודיעין, בתפעול ותחזוקת מערכות תקשורת מאובטחות. כיום לומדת מדעי המחשב באוניברסיטת רייכמן." data-en="Served as a Technical Communications Operator in the IDF Intelligence Corps, operating and maintaining secure communication systems. Now studying Computer Science at Reichman University.">Served as a Technical Communications Operator in the IDF Intelligence Corps, operating and maintaining secure communication systems. Now studying Computer Science at Reichman University.</div>
+            <div class="team-bio i18n" data-he="סטודנטית למדעי המחשב באוניברסיטת רייכמן, ויוצאת חיל המודיעין כאחראית העברות מידע ותקשורת בחיל המודיעין. במהלך לימודיה פיתחה פרויקטי תוכנה בתחומי פיתוח ווב ובינה מלאכותית." data-en="Served as a Technical Communications Operator in the IDF Intelligence Corps, operating and maintaining secure communication systems. Now studying Computer Science at Reichman University.">Served as a Technical Communications Operator in the IDF Intelligence Corps, operating and maintaining secure communication systems. Now studying Computer Science at Reichman University.</div>
           </div>
         </div>
       </div>
@@ -745,9 +745,9 @@
     <div class="join-grid">
       <div class="join-card dark reveal">
         <div class="join-icon">🎓</div>
-        <h3 class="i18n" data-he="סטודנטים למדעי המחשב" data-en="CS Students">סטודנטים למדעי המחשב</h3>
+        <h3 class="i18n" data-he="חברי צוות" data-en="Team Members">חברי צוות</h3>
         <p class="i18n" data-he="הצטרפו לתוכנית ורכשו ניסיון מעשי בפיתוח מוצר מקצה לקצה, בעבודה צוותית עם מנטורים מהתעשייה, ותרמו אימפקט אמיתי לחברה הישראלית." data-en="Join the program and gain hands-on, end-to-end product development experience, working with industry mentors, while creating real impact on Israeli society.">הצטרפו לתוכנית ורכשו ניסיון מעשי בפיתוח מוצר מקצה לקצה, בעבודה צוותית עם מנטורים מהתעשייה, ותרמו אימפקט אמיתי לחברה הישראלית.</p>
-        <a href="#form-student" class="btn btn-white"><span class="i18n" data-he="להרשמה" data-en="Apply Now">להרשמה</span></a>
+        <a href="#form-student" class="btn btn-white"><span class="i18n" data-he="הרשמה כחבר/ת צוות" data-en="Apply as a Team Member">הרשמה כחבר/ת צוות</span></a>
       </div>
       <div class="join-card light reveal">
         <div class="join-icon">🧭</div>
@@ -774,9 +774,10 @@
         <input type="hidden" name="access_key" value="a16ba057-1b83-474e-adb6-bd65a402be34">
         <input type="hidden" name="subject" value="Code4Good: New Student Registration">
         <input type="hidden" name="from_name" value="Code4Good Website">
-        <h3 class="i18n" data-he="הרשמה כסטודנט/ית" data-en="Student Registration">הרשמה כסטודנט/ית</h3>
+        <h3 class="i18n" data-he="הרשמה כחבר/ת צוות" data-en="Student Registration">הרשמה כחבר/ת צוות</h3>
         <p class="i18n form-sub" data-he="ספרו לנו קצת עליכם ונחזור אליכם בהקדם." data-en="Tell us a bit about yourself and we'll get back to you soon.">ספרו לנו קצת עליכם ונחזור אליכם בהקדם.</p>
         <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+        <template id="shared-registration-fields">
         <div class="form-row">
           <label class="i18n" data-he="שם מלא" data-en="Full name">שם מלא</label>
           <input type="text" name="name" required>
@@ -830,19 +831,11 @@
           <textarea name="leadership_details" required></textarea>
         </div>
         <div class="form-row">
-          <label class="i18n" data-he="האם תרצה להוביל צוות מבחינה טכנולוגית?" data-en="Would you like to be a team's technical lead?">האם תרצה להוביל צוות מבחינה טכנולוגית?</label>
-          <div class="choice"><label><input type="radio" name="tech_lead" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="tech_lead" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
-        </div>
-        <div class="form-row cond" data-when="tech_lead=yes">
-          <label class="i18n" data-he="תאר בקצרה למה אתה המועמד המתאים להיות מוביל טכנולוגי של צוות." data-en="Briefly describe why you are the right candidate to be a team's technical lead.">תאר בקצרה למה אתה המועמד המתאים להיות מוביל טכנולוגי של צוות.</label>
-          <textarea name="tech_lead_why" required></textarea>
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="האם תרצה להתמודד על הניהול המוצרי של הצוות? תידרש לעבוד יותר משאר הצוות." data-en="Would you like to run for the team's product lead? It requires more work than the rest of the team.">האם תרצה להתמודד על הניהול המוצרי של הצוות? תידרש לעבוד יותר משאר הצוות.</label>
+          <label class="i18n" data-he="האם תרצה/י לקחת על עצמך גם את ניהול המוצר בצוות? התפקיד דורש השקעת זמן נוספת." data-en="Would you like to take on product management for the team? The role requires additional time.">האם תרצה/י לקחת על עצמך גם את ניהול המוצר בצוות? התפקיד דורש השקעת זמן נוספת.</label>
           <div class="choice"><label><input type="radio" name="product_lead" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="product_lead" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
         </div>
         <div class="form-row cond" data-when="product_lead=yes">
-          <label class="i18n" data-he="למה לדעתך אתה מתאים לשמש כמוביל צוות בתוכנית?" data-en="Why do you think you are a good fit to lead a team in the program?">למה לדעתך אתה מתאים לשמש כמוביל צוות בתוכנית?</label>
+          <label class="i18n" data-he="אם כן, למה לדעתך את/ה מתאים/ה לקחת אחריות על ניהול המוצר בצוות?" data-en="If yes, why are you the right person to take responsibility for product management on the team?">אם כן, למה לדעתך את/ה מתאים/ה לקחת אחריות על ניהול המוצר בצוות?</label>
           <textarea name="product_lead_why" required></textarea>
         </div>
         <div class="form-row">
@@ -861,6 +854,7 @@
           <label class="i18n" data-he="קישור ללינקדאין. אם אין לך לינקדאין, צרף קישור לקורות החיים." data-en="LinkedIn link. If you don't have LinkedIn, add a link to your CV.">קישור ללינקדאין. אם אין לך לינקדאין, צרף קישור לקורות החיים.</label>
           <input type="url" name="links" placeholder="https://" dir="ltr" pattern="[Hh][Tt][Tt][Pp][Ss]?://.+" required>
         </div>
+        </template>
         <div class="form-row">
           <label class="i18n" data-he="אם יש משהו נוסף שהיית רוצה לציין, זה המקום :)" data-en="Anything else you'd like to add? This is the place :)">אם יש משהו נוסף שהיית רוצה לציין, זה המקום :)</label>
           <textarea name="anything_else"></textarea>
@@ -878,17 +872,10 @@
         <h3 class="i18n" data-he="הרשמה כראש/ת צוות" data-en="Team Lead Registration">הרשמה כראש/ת צוות</h3>
         <p class="form-sub i18n" data-he="ספרו לנו קצת עליכם ונחזור אליכם עם הפרטים למחזור הבא." data-en="Tell us a bit about yourself and we'll get back to you with details for the next cycle.">ספרו לנו קצת עליכם ונחזור אליכם עם הפרטים למחזור הבא.</p>
         <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+        <template class="shared-fields-placeholder"></template>
         <div class="form-row">
-          <label class="i18n" data-he="שם מלא" data-en="Full name">שם מלא</label>
-          <input type="text" name="name" required>
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="אימייל (רשות)" data-en="Email (optional)">אימייל (רשות)</label>
-          <input type="email" name="email">
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="טלפון" data-en="Phone">טלפון</label>
-          <input type="tel" name="phone" required>
+          <label class="i18n" data-he="תאר בקצרה למה אתה המועמד המתאים להיות מוביל טכנולוגי של צוות." data-en="Briefly describe why you are the right candidate to be a team's technical lead.">תאר בקצרה למה אתה המועמד המתאים להיות מוביל טכנולוגי של צוות.</label>
+          <textarea name="tech_lead_why" required></textarea>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="שנה ותכנית לימודים" data-en="Year & degree program">שנה ותכנית לימודים</label>
@@ -900,7 +887,11 @@
         </div>
         <div class="form-row">
           <label class="i18n" data-he="לינקדאין / גיטהאב (רשות)" data-en="LinkedIn / GitHub (optional)">לינקדאין / גיטהאב (רשות)</label>
-          <input type="text" name="links">
+          <input type="text" name="teamlead_links">
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="אם יש משהו נוסף שהיית רוצה לציין, זה המקום :)" data-en="Anything else you'd like to add? This is the place :)">אם יש משהו נוסף שהיית רוצה לציין, זה המקום :)</label>
+          <textarea name="anything_else"></textarea>
         </div>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary"><span class="i18n" data-he="שליחה" data-en="Submit">שליחה</span></button>
@@ -1018,6 +1009,12 @@
 </footer>
 
 <script>
+  const sharedFieldsTemplate = document.getElementById('shared-registration-fields');
+  const teamLeadFieldsPlaceholder = document.querySelector('#form-teamlead .shared-fields-placeholder');
+  sharedFieldsTemplate.before(sharedFieldsTemplate.content.cloneNode(true));
+  teamLeadFieldsPlaceholder.before(sharedFieldsTemplate.content.cloneNode(true));
+  teamLeadFieldsPlaceholder.remove();
+
   // ---------- language toggle ----------
   let lang = localStorage.getItem('c4g-lang') || 'he';
 

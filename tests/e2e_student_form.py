@@ -29,14 +29,13 @@ EN = ['Worked as a full-stack intern', 'Built a Discord bot in Python', 'Mixed �
 NASTY = ['<img src=x onerror="window.__xss=1">', '<script>window.__xss=1</script>', "'); DROP TABLE registrations;--", '=HYPERLINK("http://evil","x")', '+972-50-1234567', '-1', '@SUM(A1)', 'x' * 3000, '  leading spaces']
 def text(): return rng.choice(HE + EN + NASTY)
 
-CONDS = ['industry_exp', 'side_project', 'leadership_exp', 'tech_lead', 'product_lead']
+CONDS = ['industry_exp', 'side_project', 'leadership_exp', 'product_lead']
 FOLLOW = {  # field -> condition that makes it visible
     'industry_roles': {'industry_exp': 'yes'},
     'side_project': {'industry_exp': 'no'},
     'project_details': {'industry_exp': 'no', 'side_project': 'yes'},
     'grade_intro': {'industry_exp': 'no', 'side_project': 'no'},
     'leadership_details': {'leadership_exp': 'yes'},
-    'tech_lead_why': {'tech_lead': 'yes'},
     'product_lead_why': {'product_lead': 'yes'},
 }
 GRADES = ['grade_intro', 'grade_ds', 'grade_c', 'grade_adv', 'grade_algo']
@@ -58,7 +57,6 @@ def make_sample(answers):
         else:
             for g in GRADES: s[g] = str(rng.randint(55, 100))
     if answers['leadership_exp'] == 'yes': s['leadership_details'] = text()
-    if answers['tech_lead'] == 'yes': s['tech_lead_why'] = text()
     if answers['product_lead'] == 'yes': s['product_lead_why'] = text()
     if answers['industry_exp'] == 'yes': s.pop('side_project')
     return s
@@ -116,9 +114,9 @@ with sync_playwright() as p:
 
     # ---- 1. every branch combination, Hebrew + English, phone + desktop, stored in Postgres ----
     combos = []
-    for ind, side, lead, tech, prod in itertools.product(['yes', 'no'], repeat=5):
+    for ind, side, lead, product in itertools.product(['yes', 'no'], repeat=4):
         if ind == 'yes' and side == 'no': continue  # side_project hidden when industry=yes
-        combos.append(dict(industry_exp=ind, side_project=side, leadership_exp=lead, tech_lead=tech, product_lead=prod))
+        combos.append(dict(industry_exp=ind, side_project=side, leadership_exp=lead, product_lead=product))
     print(f'[1] {len(combos)} branch combinations x 2 viewports x 2 languages')
     payloads = []
     db_reset()
@@ -164,7 +162,7 @@ with sync_playwright() as p:
     print('[2] required fields')
     page = new_page({'width': 375, 'height': 800}); f = page.locator('#form-student')
     base = make_sample(combos[0])
-    required = ['name', 'phone', 'email', 'track', 'year', 'task_preferences', 'motivation', 'one_liner', 'links', 'industry_roles']
+    required = ['name', 'phone', 'email', 'track', 'year', 'task_preferences', 'motivation', 'one_liner', 'links', 'industry_roles', 'product_lead']
     def blocked(s, label):
         page.reload(); page.click('a[href="#form-student"]'); page.wait_for_timeout(200)
         page.api.clear(); page.w3f.clear(); n = len(db_rows())
@@ -173,9 +171,10 @@ with sync_playwright() as p:
     for fld in required + ['industry_exp']:
         s = dict(base)
         if fld == 'industry_exp': s = {k: v for k, v in s.items() if k not in ('industry_exp', 'industry_roles')}
+        elif fld == 'product_lead': s = {k: v for k, v in s.items() if k not in ('product_lead', 'product_lead_why')}
         else: s.pop(fld)
         blocked(s, f'missing {fld}')
-    s = make_sample(dict(industry_exp='no', side_project='no', leadership_exp='no', tech_lead='no', product_lead='no')); s['grade_ds'] = '120'
+    s = make_sample(dict(industry_exp='no', side_project='no', leadership_exp='no', product_lead='no')); s['grade_ds'] = '120'
     blocked(s, 'grade 120')
     for bad in ['not a url', 'javascript:alert(1)']:
         s = make_sample(combos[0]); s['links'] = bad; blocked(s, f'link {bad}')
@@ -205,14 +204,82 @@ with sync_playwright() as p:
 
     # ---- 5. the other forms are stored too ----
     print('[5] other forms')
+    page = new_page({'width': 1280, 'height': 900})
+    member = page.locator('#form-student')
+    lead = page.locator('#form-teamlead')
+    check(page.locator('.join-card.dark h3').inner_text().strip() == 'חברי צוות',
+          'student registration card heading is incorrect')
+    check(page.locator('.join-card.dark a').inner_text().strip() == 'הרשמה כחבר/ת צוות',
+          'student registration card button is incorrect')
+    signature = """form => Array.from(form.querySelectorAll('input,select,textarea'))
+      .filter(el => el.name && el.name !== 'botcheck' && el.type !== 'hidden')
+      .map(el => ({
+        name: el.name, tag: el.tagName, type: el.type, required: el.required,
+        options: el.tagName === 'SELECT' ? Array.from(el.options).map(o => [o.value, o.textContent]) : []
+      }))"""
+    member_fields = member.evaluate(signature)
+    lead_fields = lead.evaluate(signature)
+    member_names = [field['name'] for field in member_fields]
+    check('product_lead' in member_names and 'product_lead_why' in member_names,
+          'restored product-lead questions are missing')
+    check('tech_lead' not in member_names and 'tech_lead_why' not in member_names,
+          'technical-lead questions should not appear in the member form')
+    check(member_names.count('anything_else') == 1 and member_names[-1] == 'anything_else',
+          'member closing question is missing, duplicated, or not last')
+    shared_fields = member_fields[:-1]
+    check(lead_fields[:len(shared_fields)] == shared_fields, 'team lead shared fields differ from student fields')
+    extra_fields = lead_fields[len(shared_fields):]
+    check([field['name'] for field in extra_fields] == ['tech_lead_why', 'program', 'experience', 'teamlead_links', 'anything_else'],
+          'team lead-only fields are missing, duplicated, or out of order')
+    lead_names = [field['name'] for field in lead_fields]
+    check(lead_names.count('anything_else') == 1 and lead_names[-1] == 'anything_else',
+          'team lead closing question is missing, duplicated, or not last')
+    product_question = member.locator('[name="product_lead"]').first.evaluate(
+        "el => el.closest('.form-row').querySelector(':scope > label').textContent.trim()")
+    followup_question = member.locator('[name="product_lead_why"]').evaluate(
+        "el => el.closest('.form-row').querySelector(':scope > label').textContent.trim()")
+    check(product_question == 'האם תרצה/י לקחת על עצמך גם את ניהול המוצר בצוות? התפקיד דורש השקעת זמן נוספת.',
+          'product-lead question wording is incorrect')
+    check(followup_question == 'אם כן, למה לדעתך את/ה מתאים/ה לקחת אחריות על ניהול המוצר בצוות?',
+          'product-lead follow-up wording is incorrect')
+    followup = member.locator('[name="product_lead_why"]')
+    check(not followup.is_visible(), 'member product-lead follow-up is initially visible')
+    member.locator('input[name="product_lead"][value="no"]').check()
+    check(not followup.is_visible(), 'member product-lead follow-up appears after answering no')
+    member.locator('input[name="product_lead"][value="yes"]').check()
+    check(followup.is_visible(), 'member product-lead follow-up does not appear after answering yes')
+    page.click('a[href="#form-teamlead"]'); page.wait_for_timeout(300)
+    lead_followup = lead.locator('[name="product_lead_why"]')
+    check(not lead_followup.is_visible(), 'team lead product-lead follow-up is initially visible')
+    lead.locator('input[name="product_lead"][value="no"]').check()
+    check(not lead_followup.is_visible(), 'team lead product-lead follow-up appears after answering no')
+    lead.locator('input[name="product_lead"][value="yes"]').check()
+    check(lead_followup.is_visible(), 'team lead product-lead follow-up does not appear after answering yes')
+    technical_lead_question = lead.locator('[name="tech_lead_why"]')
+    check(technical_lead_question.is_visible() and technical_lead_question.evaluate('el => el.required'),
+          'standalone technical-lead question is not visible and required')
+    page.context.close()
+
     for fid, key in [('form-teamlead', 'teamlead'), ('form-ngo', 'ngo'), ('form-mentor', 'mentor')]:
         page = new_page({'width': 1280, 'height': 900}); page.click(f'a[href="#{fid}"]'); page.wait_for_timeout(300)
         f = page.locator(f'#{fid}')
-        for el in f.locator('input[required], textarea[required]').all(): el.fill('0501234567' if el.get_attribute('type') == 'tel' else '<b>בדיקה</b>')
+        if fid == 'form-teamlead':
+            data = make_sample(dict(industry_exp='no', side_project='yes', leadership_exp='yes', product_lead='yes'))
+            data.update(name='<b>בדיקה</b>', tech_lead_why='התאמה להובלה טכנולוגית',
+                        program='שנה ג', experience='הובלת צוות', teamlead_links='github.com/x')
+            fill(f, data)
+        else:
+            for el in f.locator('input[required], textarea[required]').all(): el.fill('0501234567' if el.get_attribute('type') == 'tel' else '<b>בדיקה</b>')
         submit_and_wait(page, f)
         check('ok' in f.locator('.form-status').get_attribute('class'), f'{fid} failed')
         last = db_rows()[-1]
         check(last['form'] == key and last['name'] == '<b>בדיקה</b>', f'{fid}: not stored correctly: {last}')
+        if fid == 'form-teamlead':
+            for field, value in data.items():
+                if field in GRADES or field == 'year': expected = int(value)
+                elif field in CONDS: expected = value == 'yes'
+                else: expected = norm(value) or None
+                check(last.get(field) == expected, f'{fid}: column {field} = {last.get(field)!r}, expected {expected!r}')
         page.context.close()
 
     # ---- 6. double click stores once ----

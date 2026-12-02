@@ -1,0 +1,1 @@
+ALTER TABLE "student_registrations" ALTER COLUMN "tech_lead" DROP NOT NULL;
