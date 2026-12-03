@@ -9,7 +9,8 @@
     "test": "node --test tests/api.test.mjs",
     "test:e2e": "uv run -q --with playwright python tests/e2e_student_form.py",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "vercel-build": "node scripts/migrate.mjs --on-deploy"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",
