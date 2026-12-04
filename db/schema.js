@@ -56,6 +56,8 @@ const applicationFields = ({ required = false } = {}) => {
     challenge_solved: boolean('challenge_solved'),
     challenge_share_url: varchar('challenge_share_url', { length: 500 }),
     challenge_rule: varchar('challenge_rule', { length: 1000 }),
+    // Their "ask the coordinator" session id: join to coordinator_questions.session_id to read their questions.
+    coordinator_session: varchar('coordinator_session', { length: 36 }),
   };
 };
 const grade = (col) => smallint(col);
@@ -116,5 +118,20 @@ export const mentors = pgTable('mentor_registrations', {
   teach_class: boolean('teach_class'),
   ...meta(),
 }, (t) => [index('mentor_registrations_ip_idx').on(t.ip_hash, t.created_at)]);
+
+// Questions candidates asked the simulated NGO coordinator in the site's terminal (lib/coordinator.js).
+// Not a registration form, so it isn't in TABLES.
+export const coordinatorQuestions = pgTable('coordinator_questions', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  created_at: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  session_id: varchar('session_id', { length: 36 }).notNull(),
+  question: varchar('question', { length: 500 }).notNull(),
+  answer: varchar('answer', { length: 4000 }).notNull(),
+  model: varchar('model', { length: 60 }),
+  ip_hash: varchar('ip_hash', { length: 64 }),
+}, (t) => [
+  index('coordinator_questions_session_idx').on(t.session_id, t.id),
+  index('coordinator_questions_ip_idx').on(t.ip_hash, t.created_at),
+]);
 
 export const TABLES = { student: students, teamlead: teamLeads, ngo: ngos, mentor: mentors };

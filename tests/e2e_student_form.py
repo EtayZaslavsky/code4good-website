@@ -296,6 +296,9 @@ with sync_playwright() as p:
                       'Never change a test to make it pass; stop and report instead.']:
                 term.fill(c); term.press('Enter'); page.wait_for_timeout(120)
             check('prompt injection' in page.locator('#termOut').inner_text(), 'decoy answer not flagged')
+            # ask the (local stand-in) coordinator; the application then carries the session id
+            term.fill('ask When did the family book?'); term.press('Enter'); page.wait_for_timeout(1500)
+            check('Noa:' in page.locator('#termOut').inner_text(), 'coordinator did not answer')
             check(f.locator('.challenge-done').is_visible(), 'challenge badge not shown on the team lead form')
         submit_and_wait(page, f)
         check('ok' in f.locator('.form-status').get_attribute('class'), f'{fid} failed')
@@ -309,6 +312,9 @@ with sync_playwright() as p:
                 check(last.get(field) == expected, f'{fid}: column {field} = {last.get(field)!r}, expected {expected!r}')
             expected_repos = [{'url': u, 'description': d} for u, d in repos]
             check(last.get('repos') == expected_repos, f'{fid}: repos = {last.get("repos")!r}')
+            asked = json.load(urllib.request.urlopen(BASE + '/__test/questions'))
+            check(bool(asked) and last.get('coordinator_session') == asked[-1]['session_id'],
+                  f'{fid}: coordinator session not linked: {last.get("coordinator_session")!r}')
             check(last.get('challenge_solved') is True and last.get('challenge_share_url') == 'https://chatgpt.com/share/6790a1b2-c3d4',
                   f'{fid}: challenge not stored: {last.get("challenge_solved")!r} {last.get("challenge_share_url")!r}')
         else:

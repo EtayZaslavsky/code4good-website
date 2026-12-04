@@ -188,6 +188,11 @@ test('accepted: grades path and side-project path', async () => {
 });
 
 // ---------- request-level protections ----------
+test('the coordinator session id is stored with the application', async () => {
+  assert.equal((await call('student', student({ coordinator_session: '0f1e2d3c-4b5a-4978-8a9b-0c1d2e3f4a5b' }))).status, 201);
+  assert.equal((await rows())[0].coordinator_session, '0f1e2d3c-4b5a-4978-8a9b-0c1d2e3f4a5b');
+  assert.equal((await call('student', student({ coordinator_session: 'not-a-uuid' }))).status, 400);
+});
 test('challenge: a correct answer is stored as solved, with the share link and the rule', async () => {
   assert.equal((await call('student', student(CH))).status, 201);
   assert.equal((await call('teamlead', { ...forms.teamlead, ...CH, challenge_share_url: 'https://chatgpt.com/share/6790a1b2-c3d4' })).status, 201);

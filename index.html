@@ -430,6 +430,7 @@
   .term-out .t-cmd{color:#fff;} .term-out .t-cmd::before{content:"$ ";color:var(--teal-300);}
   .term-out .t-dim{color:#7d8ea8;} .term-out .t-ok{color:#5eead4;} .term-out .t-err{color:#fca5a5;} .term-out .t-warn{color:#fcd34d;}
   .term-out .t-head{color:#fff;font-weight:700;}
+  .term-out .t-coord{color:#f5d0fe;} .term-out .t-coord b{color:#e879f9;font-weight:700;}
   .term-out .t-log{color:#b9c6d8;font-size:.8rem;}
   .term-out .t-cmdlist{display:grid;grid-template-columns:minmax(170px,max-content) 1fr;column-gap:18px;}
   .term-out .t-cmdlist b{color:var(--teal-300);font-weight:500;}
@@ -736,6 +737,7 @@
       <div class="term-quick" id="termQuick">
         <button type="button" data-cmd="challenge">challenge</button>
         <button type="button" data-cmd="download agent.log">download agent.log</button>
+        <button type="button" data-cmd="issues">issues</button>
         <button type="button" data-cmd="projects">projects</button>
         <button type="button" data-cmd="apply">apply</button>
         <button type="button" data-cmd="help">help</button>
@@ -1110,6 +1112,7 @@
           <input type="hidden" name="challenge_answer">
           <input type="hidden" name="challenge_share_url">
           <input type="hidden" name="challenge_rule">
+          <input type="hidden" name="coordinator_session">
         </div>
         </template>
         <div class="form-row">
@@ -1723,6 +1726,27 @@
   }
 
   // The terminal speaks English only, whatever the page language.
+  // Mirrors ISSUES in lib/coordinator-scenario.js (tests/coordinator.test.mjs checks they match).
+  const ISSUES = [
+    {
+      n: 12, kind: 'bug', title: 'Family got two confirmations, nobody showed up',
+      body: "Hi, the Avraham family got two confirmation messages for Saturday, and when they came to the beach nobody from our team was waiting for them. Their son was really disappointed. Please fix it so this doesn't happen again!! - Noa",
+    },
+    {
+      n: 15, kind: 'feature', title: 'Suggest the right volunteers for each booking',
+      body: 'Right now I match volunteers to bookings by hand. Can the system suggest the right volunteers for each booking? Some kids need special help. - Noa',
+    },
+    {
+      n: 18, kind: 'ui', title: 'Booking page looks broken on my phone',
+      body: 'On my phone the Hebrew booking page is all mixed up: the buttons are on the wrong side and the date is backwards. - Noa',
+    },
+    {
+      n: 20, kind: 'team lead', title: 'WhatsApp reminders for families',
+      body: 'Families keep forgetting their sessions. Can we send them reminders on WhatsApp? - Noa',
+    },
+  ];
+  const COORD_KEY = 'c4g-coordinator-session';
+
   const TT = {
     boot1: 'Code4Good 2027 · screening terminal',
     boot2: "Type help for the commands, or challenge to start the challenge.",
@@ -1777,6 +1801,20 @@
     rm: 'Nice try 🙂',
     exit: "There's no exit. Only apply.",
     notFound: 'command not found: {c}. Try help',
+    h_issues: 'the issues in the NGO\'s booking system',
+    h_issue: 'read one issue',
+    h_ask: 'ask Noa, the NGO\'s coordinator, about an issue',
+    issuesHead: 'Open issues at Shore for All, a fictional nonprofit (issue <n> to read one):',
+    issueAsk: 'Vague? On purpose. Ask Noa, their coordinator, before you code: ask <your question>',
+    noIssue: 'No such issue. Try issues',
+    askUsage: 'Usage: ask <your question>, e.g. ask When did the family book?',
+    askWait: 'Noa is typing...',
+    askLeft: '({n} questions left)',
+    askOffline: 'Noa is offline right now. Try again later.',
+    askBusy: 'Noa is busy with a family. Try again in a minute.',
+    askLimit: "You've used all your questions. Time to build!",
+    askRate: 'Too many questions from this network today. Try again tomorrow.',
+    askFail: "Couldn't reach Noa. Check your connection and try again.",
   };
   const tt = (k, vars={})=>Object.entries(vars).reduce((s, [a, b])=>s.replaceAll(`{${a}}`, b), TT[k]);
 
@@ -1817,6 +1855,7 @@
   const nameOf = (el)=>el ? el.dataset.en || el.textContent.trim() : '';
 
   async function run(raw){
+    userTyped = true;
     const input = raw.trim();
     if(termMode){ line(input, 't-cmd'); return answerStep(input); }
     if(!input) return;
@@ -1828,7 +1867,7 @@
       case 'help':
         line(tt('help'), 't-head');
         cmdList([['challenge','h_challenge'],['cat agent.log','h_cat'],['download agent.log','h_download'],['copy agent.log','h_copy'],
-          ['submit <step-id>','h_submit'],['projects','h_projects'],['project <n>','h_project'],['apply dev | lead','h_apply'],
+          ['submit <step-id>','h_submit'],['issues','h_issues'],['issue <n>','h_issue'],['ask <question>','h_ask'],['projects','h_projects'],['project <n>','h_project'],['apply dev | lead','h_apply'],
           ['mentor [n]','h_mentor'],['lang','h_lang'],['clear','h_clear']]);
         break;
       case 'challenge':
@@ -1864,7 +1903,18 @@
         termMode = 'share'; setPrompt();
         break;
       }
-      case 'ls': line('README.md   agent.log   projects/'); break;
+      case 'ls': line('README.md   agent.log   issues/   projects/'); break;
+      case 'issues':
+        line(tt('issuesHead'), 't-head');
+        ISSUES.forEach(i=>line(`#${i.n}  [${i.kind}]  ${i.title}`));
+        break;
+      case 'issue': {
+        const i = ISSUES.find(x=>String(x.n) === arg.replace('#', ''));
+        if(!i){ line(tt('noIssue'), 't-err'); break; }
+        line(`#${i.n}  ${i.title}`, 't-head'); line(i.body); line(''); line(tt('issueAsk'), 't-ok');
+        break;
+      }
+      case 'ask': await askCoordinator(arg); break;
       case 'projects':
         line(tt('projectsHead'), 't-head');
         projectCards().forEach((c, i)=>line(`${i + 1}. ${nameOf(c.querySelector('h3'))}`));
@@ -1903,6 +1953,47 @@
       default: line(tt('notFound', { c: cmd }), 't-err');
     }
   }
+  // ---- ask the coordinator ----
+  function coordinatorSession(create){
+    let id = null;
+    try{ id = localStorage.getItem(COORD_KEY); }catch{}
+    if(!id && create){
+      id = crypto.randomUUID();
+      try{ localStorage.setItem(COORD_KEY, id); }catch{}
+    }
+    return id;
+  }
+  // Applications carry the session id, so reviewers can read the questions a candidate asked.
+  function attachCoordinatorSession(){
+    const id = coordinatorSession(false);
+    document.querySelectorAll('input[name="coordinator_session"]').forEach(i=>{ i.value = id || ''; });
+  }
+  async function askCoordinator(question){
+    if(!question){ line(tt('askUsage'), 't-dim'); return; }
+    const wait = line(tt('askWait'), 't-dim');
+    let res, body = {};
+    try{
+      res = await fetch('/api/ask', { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ session: coordinatorSession(true), question: question.slice(0, 500) }) });
+      body = await res.json().catch(()=>({}));
+    }catch{ wait.remove(); line(tt('askFail'), 't-err'); return; }
+    wait.remove();
+    if(res.ok && body.answer){
+      attachCoordinatorSession();
+      const d = line('', 't-coord');
+      const who = document.createElement('b'); who.textContent = 'Noa: ';
+      d.append(who);
+      const text = document.createTextNode('');
+      d.append(text);
+      if(reduceMotion) text.data = body.answer;
+      else for(const ch of body.answer){ text.data += ch; termOut.scrollTop = termOut.scrollHeight; await new Promise(r=>setTimeout(r, 8)); }
+      if(typeof body.remaining === 'number') line(tt('askLeft', { n: body.remaining }), 't-dim');
+      return;
+    }
+    const key = { offline:'askOffline', busy:'askBusy', session_limit:'askLimit', rate_limited:'askRate' }[body.error] || 'askFail';
+    line(tt(key), 't-err');
+  }
+
   function answerStep(input){
     if(/^(cancel|exit|quit)$/i.test(input)){ termMode = null; setPrompt(); line(tt('cancelled'), 't-dim'); return; }
     if(termMode === 'share'){
@@ -1928,7 +2019,7 @@
     if(e.key === 'ArrowUp' && histPos > 0){ e.preventDefault(); termInput.value = history[--histPos]; }
     else if(e.key === 'ArrowDown'){ e.preventDefault(); histPos = Math.min(history.length, histPos + 1); termInput.value = history[histPos] || ''; }
     else if(e.key === 'Tab'){
-      const cmds = ['help','challenge','cat agent.log','download agent.log','copy agent.log','submit ','projects','project ','apply dev','apply lead','mentor','lang','clear'];
+      const cmds = ['help','challenge','cat agent.log','download agent.log','copy agent.log','submit ','issues','issue ','ask ','projects','project ','apply dev','apply lead','mentor','lang','clear'];
       const hit = cmds.find(c=>c.startsWith(termInput.value) && termInput.value);
       if(hit){ e.preventDefault(); termInput.value = hit; }
     }
@@ -1940,10 +2031,14 @@
   termOut.addEventListener('click', ()=>{ if(!getSelection().toString()) termInput.focus({preventScroll:true}); });
 
   // Boot: type the welcome lines the first time the terminal scrolls into view.
+  let userTyped = false; // once someone runs a command, the welcome text appears at once
   async function typeLine(text, cls){
     const d = line('', cls);
-    if(reduceMotion){ d.textContent = text; return; }
-    for(const ch of text){ d.textContent += ch; await new Promise(r=>setTimeout(r, 14)); }
+    if(reduceMotion || userTyped){ d.textContent = text; return; }
+    for(const ch of text){
+      if(userTyped){ d.textContent = text; return; }
+      d.textContent += ch; await new Promise(r=>setTimeout(r, 14));
+    }
   }
   const bootObserver = new IntersectionObserver(async (entries)=>{
     if(!entries.some(e=>e.isIntersecting)) return;
@@ -1954,6 +2049,8 @@
     line('');
   }, {threshold:.3});
   bootObserver.observe(termOut);
+  attachCoordinatorSession();
+  document.querySelectorAll('#form-student, #form-teamlead').forEach(f=>f.addEventListener('reset', ()=>setTimeout(attachCoordinatorSession)));
 
   // ---------- motion ----------
   // Cards in the same grid appear one after another.
