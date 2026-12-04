@@ -2,7 +2,7 @@
 // After changing this file: `npm run db:generate` (writes a SQL migration to drizzle/),
 // review it, then `npm run db:migrate`.
 import { sql } from 'drizzle-orm';
-import { pgTable, pgEnum, bigint, varchar, text, boolean, smallint, timestamp, index, check } from 'drizzle-orm/pg-core';
+import { pgTable, pgEnum, bigint, varchar, text, boolean, smallint, timestamp, jsonb, index, check } from 'drizzle-orm/pg-core';
 
 export const studentTrack = pgEnum('student_track', ['CS-Entrepreneurship', 'CS-Cognition', 'CS-Single']);
 export const mentorAvailability = pgEnum('mentor_availability', ['semester', 'pointintime']);
@@ -41,7 +41,15 @@ const applicationFields = ({ required = false } = {}) => {
     task_preferences: field(varchar('task_preferences', { length: 3000 })),
     motivation: field(varchar('motivation', { length: 3000 })),
     one_liner: field(varchar('one_liner', { length: 300 })),
-    links: field(varchar('links', { length: 500 })),
+    // LinkedIn link. Rows from before December 2026 may hold a CV link here instead.
+    // The form requires at least one of links / cv_link.
+    links: varchar('links', { length: 500 }),
+    cv_link: varchar('cv_link', { length: 500 }),
+    // Up to 3 project repositories: [{ url, description }]
+    repos: jsonb('repos').$type(),
+    // A chat with an AI development tool the applicant is proud of: a share link and/or the pasted chat.
+    ai_chat_url: varchar('ai_chat_url', { length: 500 }),
+    ai_chat_text: varchar('ai_chat_text', { length: 20000 }),
     anything_else: varchar('anything_else', { length: 3000 }),
   };
 };
@@ -51,6 +59,8 @@ const applicationChecks = (t) => [
   check('year_range', sql`${t.year} between 1 and 4`),
   ...['grade_intro', 'grade_ds', 'grade_c', 'grade_adv', 'grade_algo'].map((c) => gradeCheck(t, c)),
   check('links_http', sql`${t.links} ~* '^https?://'`),
+  check('cv_link_http', sql`${t.cv_link} ~* '^https?://'`),
+  check('ai_chat_url_http', sql`${t.ai_chat_url} ~* '^https?://'`),
 ];
 
 export const students = pgTable('student_registrations', {
@@ -68,6 +78,7 @@ export const students = pgTable('student_registrations', {
 export const teamLeads = pgTable('teamlead_registrations', {
   ...common(),
   ...applicationFields(),
+  // program and teamlead_links are no longer asked (December 2026); kept for older rows.
   program: varchar('program', { length: 200 }),
   experience: varchar('experience', { length: 3000 }),
   teamlead_links: varchar('teamlead_links', { length: 500 }),

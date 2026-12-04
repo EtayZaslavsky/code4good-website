@@ -31,7 +31,7 @@ const student = (o = {}) => ({
 });
 const forms = {
   student: student(),
-  teamlead: { ...student(), tech_lead_why: 'הובלתי צוותים טכנולוגיים', program: 'שנה ג', experience: 'led a team', teamlead_links: 'github.com/x' },
+  teamlead: { ...student(), tech_lead_why: 'הובלתי צוותים טכנולוגיים', experience: 'led a team' },
   ngo: { org_name: 'עמותה', name: 'x', phone: '0501234567', need: 'אתגר' },
   mentor: { name: 'x', phone: '+972501234567', availability: 'semester' },
 };
@@ -49,8 +49,8 @@ test('valid submission for each form is stored', async () => {
   assert.equal(lead.industry_roles, 'Backend intern'); assert.equal(lead.tech_lead, null);
   assert.equal(lead.product_lead, false); assert.equal(lead.tech_lead_why, forms.teamlead.tech_lead_why);
   assert.equal(lead.links, 'https://www.linkedin.com/in/x');
-  assert.equal(lead.program, 'שנה ג'); assert.equal(lead.experience, 'led a team');
-  assert.equal(lead.teamlead_links, 'github.com/x');
+  assert.equal(lead.program, null); assert.equal(lead.experience, 'led a team');
+  assert.equal(lead.teamlead_links, null); assert.equal(lead.repos, null);
   assert.equal((await rows('mentor'))[0].availability, 'semester');
 });
 
@@ -92,6 +92,15 @@ for (const good of ['https://www.linkedin.com/in/דנה', 'http://example.com/cv
 const invalid = {
   'unknown field': student({ is_admin: 'true' }),
   'missing email': student({ email: '' }),
+  'neither LinkedIn nor CV': student({ links: '' }),
+  'bad CV link': student({ cv_link: 'javascript:alert(1)' }),
+  'repo link without description': student({ repo_1_url: 'https://github.com/x/y' }),
+  'repo description without link': student({ repo_2_desc: 'a bot' }),
+  'repo link not http': student({ repo_1_url: 'github.com/x/y', repo_1_desc: 'a bot' }),
+  'fourth repo': student({ repo_4_url: 'https://github.com/x/y', repo_4_desc: 'a bot' }),
+  'bad AI chat link': student({ ai_chat_url: 'data:text/html,x' }),
+  'AI chat too long': student({ ai_chat_text: 'x'.repeat(20001) }),
+  'removed team lead question on team lead form': student({ program: 'שנה ג' }),
   'bad email': student({ email: 'not-an-email' }),
   'missing phone': student({ phone: '' }),
   'bad phone': student({ phone: 'call me' }),
@@ -131,6 +140,29 @@ for (const [label, data] of Object.entries(invalid)) {
 for (const good of ['0501234567', '050-123-4567', '+972 50 123 4567', '(03) 123-4567', '03-1234567']) {
   test(`phone accepted: ${good}`, async () => assert.equal((await call('student', student({ phone: good }))).status, 201));
 }
+test('CV link instead of LinkedIn, projects and an AI chat are stored', async () => {
+  const data = student({
+    links: '', cv_link: 'https://drive.google.com/file/d/cv/view',
+    repo_1_url: 'https://github.com/x/one', repo_1_desc: 'בוט לטלגרם',
+    repo_3_url: 'https://gitlab.com/x/three', repo_3_desc: 'Data pipeline',
+    ai_chat_url: 'https://claude.ai/share/abc', ai_chat_text: 'User: hi\nAI: '.concat('x'.repeat(19000)),
+  });
+  assert.equal((await call('student', data)).status, 201);
+  const [row] = await rows();
+  assert.equal(row.links, null); assert.equal(row.cv_link, 'https://drive.google.com/file/d/cv/view');
+  assert.deepEqual(row.repos, [
+    { url: 'https://github.com/x/one', description: 'בוט לטלגרם' },
+    { url: 'https://gitlab.com/x/three', description: 'Data pipeline' },
+  ]);
+  assert.equal(row.ai_chat_url, 'https://claude.ai/share/abc'); assert.equal(row.ai_chat_text.length, 19013);
+  const lead = { ...forms.teamlead, cv_link: 'https://example.com/cv.pdf', repo_1_url: 'https://github.com/x/one', repo_1_desc: 'bot' };
+  assert.equal((await call('teamlead', lead)).status, 201);
+  assert.deepEqual((await rows('teamlead'))[0].repos, [{ url: 'https://github.com/x/one', description: 'bot' }]);
+});
+test('team lead form no longer accepts year & program or LinkedIn/GitHub questions', async () => {
+  assert.equal((await call('teamlead', { ...forms.teamlead, program: 'שנה ג' })).status, 400);
+  assert.equal((await call('teamlead', { ...forms.teamlead, teamlead_links: 'github.com/x' })).status, 400);
+});
 test('accepted: grades path and side-project path', async () => {
   const g = student({ industry_exp: 'no', side_project: 'no', grade_intro: '95', grade_ds: '88', grade_c: '0', grade_adv: '100', grade_algo: '77' });
   delete g.industry_roles;
@@ -145,7 +177,7 @@ test('accepted: grades path and side-project path', async () => {
 test('unknown form rejected', async () => assert.equal((await call('admin', forms.ngo)).status, 400));
 test('non-string values rejected', async () => assert.equal((await call('ngo', { ...forms.ngo, need: { $gt: '' } })).status, 400));
 test('bad JSON rejected', async () => assert.equal((await call(null, null, { raw: '{oops' })).status, 400));
-test('oversized body rejected', async () => assert.equal((await call('ngo', { ...forms.ngo, need: 'x'.repeat(70000) })).status, 413));
+test('oversized body rejected', async () => assert.equal((await call('ngo', { ...forms.ngo, need: 'x'.repeat(200000) })).status, 413));
 test('GET rejected', async () => assert.equal((await call('ngo', forms.ngo, { method: 'GET' })).status, 405));
 test('non-JSON content type rejected', async () => assert.equal((await call('ngo', forms.ngo, { headers: { ...H, 'content-type': 'text/plain' } })).status, 415));
 for (const [label, origin] of [['other site', 'https://evil.com'], ['lookalike', `https://${HOST}.evil.com`], ['missing', undefined], ['garbage', 'null']]) {

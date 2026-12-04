@@ -229,7 +229,7 @@ with sync_playwright() as p:
     shared_fields = member_fields[:-1]
     check(lead_fields[:len(shared_fields)] == shared_fields, 'team lead shared fields differ from student fields')
     extra_fields = lead_fields[len(shared_fields):]
-    check([field['name'] for field in extra_fields] == ['tech_lead_why', 'program', 'experience', 'teamlead_links', 'anything_else'],
+    check([field['name'] for field in extra_fields] == ['tech_lead_why', 'experience', 'anything_else'],
           'team lead-only fields are missing, duplicated, or out of order')
     lead_names = [field['name'] for field in lead_fields]
     check(lead_names.count('anything_else') == 1 and lead_names[-1] == 'anything_else',
@@ -260,14 +260,27 @@ with sync_playwright() as p:
           'standalone technical-lead question is not visible and required')
     page.context.close()
 
-    for fid, key in [('form-teamlead', 'teamlead'), ('form-ngo', 'ngo'), ('form-mentor', 'mentor')]:
+    # NGO registration is closed: the button is disabled and a direct link does not open the form.
+    page = new_page({'width': 1280, 'height': 900})
+    check(page.locator('.join-card button[disabled]').count() == 1 and not page.locator('a[href="#form-ngo"]').count(),
+          'NGO registration button should be a disabled button')
+    page.goto(BASE + '/#form-ngo'); page.wait_for_timeout(300)
+    check(not page.locator('#form-ngo').is_visible(), 'closed NGO form opened from a direct link')
+    page.context.close()
+
+    for fid, key in [('form-teamlead', 'teamlead'), ('form-mentor', 'mentor')]:
         page = new_page({'width': 1280, 'height': 900}); page.click(f'a[href="#{fid}"]'); page.wait_for_timeout(300)
         f = page.locator(f'#{fid}')
         if fid == 'form-teamlead':
             data = make_sample(dict(industry_exp='no', side_project='yes', leadership_exp='yes', product_lead='yes'))
-            data.update(name='<b>בדיקה</b>', tech_lead_why='התאמה להובלה טכנולוגית',
-                        program='שנה ג', experience='הובלת צוות', teamlead_links='github.com/x')
+            data.update(name='<b>בדיקה</b>', tech_lead_why='התאמה להובלה טכנולוגית', experience='הובלת צוות',
+                        cv_link='https://drive.google.com/file/d/cv/view', ai_chat_url='https://claude.ai/share/abc',
+                        ai_chat_text='User: build me a bot\nAI: sure')
+            repos = [('https://github.com/x/one', 'בוט לטלגרם'), ('https://github.com/x/two', 'Data pipeline')]
             fill(f, data)
+            for n, (url, desc) in enumerate(repos, 1):
+                if n > 1: f.locator('.add-repo').click()
+                f.locator(f'[name="repo_{n}_url"]').fill(url); f.locator(f'[name="repo_{n}_desc"]').fill(desc)
         else:
             for el in f.locator('input[required], textarea[required]').all(): el.fill('0501234567' if el.get_attribute('type') == 'tel' else '<b>בדיקה</b>')
         submit_and_wait(page, f)
@@ -280,6 +293,8 @@ with sync_playwright() as p:
                 elif field in CONDS: expected = value == 'yes'
                 else: expected = norm(value) or None
                 check(last.get(field) == expected, f'{fid}: column {field} = {last.get(field)!r}, expected {expected!r}')
+            expected_repos = [{'url': u, 'description': d} for u, d in repos]
+            check(last.get('repos') == expected_repos, f'{fid}: repos = {last.get("repos")!r}')
         page.context.close()
 
     # ---- 6. double click stores once ----
