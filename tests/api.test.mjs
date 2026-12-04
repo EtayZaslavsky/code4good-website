@@ -95,6 +95,11 @@ const invalid = {
   'bad email': student({ email: 'not-an-email' }),
   'missing phone': student({ phone: '' }),
   'bad phone': student({ phone: 'call me' }),
+  'phone too short': student({ phone: '050-123' }),
+  'phone too long': student({ phone: '+972 50 123 4567 8901' }),
+  'phone with letters': student({ phone: '050-12345ab' }),
+  'email without domain dot': student({ email: 'dana@runi' }),
+  'email with spaces': student({ email: 'dana cohen@runi.ac.il' }),
   'bad track': student({ track: 'Hacker' }),
   'bad year': student({ year: '7' }),
   'bad yes/no': student({ product_lead: 'maybe' }),
@@ -122,6 +127,9 @@ for (const [label, data] of Object.entries(invalid)) {
     assert.equal((await call('student', data)).status, 400);
     assert.equal(await total(), 0);
   });
+}
+for (const good of ['0501234567', '050-123-4567', '+972 50 123 4567', '(03) 123-4567', '03-1234567']) {
+  test(`phone accepted: ${good}`, async () => assert.equal((await call('student', student({ phone: good }))).status, 201));
 }
 test('accepted: grades path and side-project path', async () => {
   const g = student({ industry_exp: 'no', side_project: 'no', grade_intro: '95', grade_ds: '88', grade_c: '0', grade_adv: '100', grade_algo: '77' });

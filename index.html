@@ -360,6 +360,11 @@
   .form-status.show{display:block;}
   .form-status.ok{color:var(--teal-600);}
   .form-status.err{color:#b91c1c;}
+  .form-row.req > label::after{content:" *";color:#b91c1c;font-weight:700;}
+  .reg-form .req-note{color:var(--ink-soft);font-size:.8rem;margin:-14px 0 20px;}
+  .reg-form .req-note::before{content:"* ";color:#b91c1c;font-weight:700;}
+  .form-row.invalid input:not([type="radio"]),.form-row.invalid select,.form-row.invalid textarea{border-color:#b91c1c;background:#fef2f2;}
+  .form-row .field-err{color:#b91c1c;font-size:.8rem;font-weight:600;margin-top:6px;}
   .reg-form button[type="submit"]:disabled{opacity:.6;cursor:not-allowed;}
   .form-row .choice{display:flex;gap:22px;flex-wrap:wrap;}
   .form-row .choice label{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;cursor:pointer;}
@@ -784,11 +789,11 @@
         </div>
         <div class="form-row">
           <label class="i18n" data-he="טלפון" data-en="Phone">טלפון</label>
-          <input type="tel" name="phone" required>
+          <input type="tel" name="phone" dir="ltr" inputmode="tel" autocomplete="tel" required>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="אימייל" data-en="Email">אימייל</label>
-          <input type="email" name="email" required>
+          <input type="email" name="email" dir="ltr" autocomplete="email" required>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="מסלול" data-en="Track">מסלול</label>
@@ -916,11 +921,11 @@
         </div>
         <div class="form-row">
           <label class="i18n" data-he="אימייל (רשות)" data-en="Email (optional)">אימייל (רשות)</label>
-          <input type="email" name="email">
+          <input type="email" name="email" dir="ltr" autocomplete="email">
         </div>
         <div class="form-row">
           <label class="i18n" data-he="טלפון" data-en="Phone">טלפון</label>
-          <input type="tel" name="phone" required>
+          <input type="tel" name="phone" dir="ltr" inputmode="tel" autocomplete="tel" required>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="תארו את האתגר הטכנולוגי שלכם" data-en="Describe your technological challenge">תארו את האתגר הטכנולוגי שלכם</label>
@@ -945,11 +950,11 @@
         </div>
         <div class="form-row">
           <label class="i18n" data-he="אימייל (רשות)" data-en="Email (optional)">אימייל (רשות)</label>
-          <input type="email" name="email">
+          <input type="email" name="email" dir="ltr" autocomplete="email">
         </div>
         <div class="form-row">
           <label class="i18n" data-he="טלפון" data-en="Phone">טלפון</label>
-          <input type="tel" name="phone" required>
+          <input type="tel" name="phone" dir="ltr" inputmode="tel" autocomplete="tel" required>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="תחום התמחות" data-en="Area of expertise">תחום התמחות</label>
@@ -1015,6 +1020,33 @@
   teamLeadFieldsPlaceholder.before(sharedFieldsTemplate.content.cloneNode(true));
   teamLeadFieldsPlaceholder.remove();
 
+  // ---------- form messages (Hebrew / English) ----------
+  const formMessages = {
+    ok: { he:'תודה! הפרטים נשלחו בהצלחה, נחזור אליכם בקרוב.', en:"Thanks! Your details were submitted. We'll be in touch soon." },
+    err: { he:'משהו השתבש. נסו שוב או שלחו מייל ל-code4good.idc@gmail.com', en:'Something went wrong. Please try again or email code4good.idc@gmail.com' },
+    fix: { he:'יש שדות שצריך להשלים או לתקן. הם מסומנים באדום.', en:'Some fields need to be filled in or fixed. They are marked in red.' },
+    rate: { he:'נשלחו יותר מדי טפסים מהמכשיר הזה. נסו שוב בעוד שעה.', en:'Too many submissions from this device. Please try again in an hour.' },
+  };
+  const fieldMessages = {
+    required: { he:'שדה חובה', en:'This field is required' },
+    choose: { he:'יש לבחור אחת מהאפשרויות', en:'Please choose an option' },
+    email: { he:'כתובת האימייל לא תקינה. לדוגמה: name@example.com', en:'Please enter a valid email address, e.g. name@example.com' },
+    phone: { he:'מספר הטלפון לא תקין. לדוגמה: 050-1234567', en:'Please enter a valid phone number, e.g. 050-1234567' },
+    url: { he:'הקישור צריך להתחיל ב-https://', en:'The link must start with https://' },
+    grade: { he:'יש להזין ציון בין 0 ל-100', en:'Please enter a grade between 0 and 100' },
+    invalid: { he:'הערך בשדה הזה לא תקין', en:'This value is not valid' },
+  };
+  // Mark required rows with * and explain it once at the top of each form.
+  document.querySelectorAll('.reg-form .form-row').forEach(row=>{
+    if(row.querySelector('[required]')) row.classList.add('req');
+  });
+  document.querySelectorAll('.reg-form .form-sub').forEach(sub=>{
+    const note = document.createElement('p');
+    note.className = 'req-note i18n';
+    note.dataset.he = 'שדות חובה'; note.dataset.en = 'Required fields';
+    sub.after(note);
+  });
+
   // ---------- language toggle ----------
   let lang = localStorage.getItem('c4g-lang') || 'he';
 
@@ -1025,6 +1057,9 @@
     document.querySelectorAll('.i18n').forEach(el=>{
       el.textContent = lang === 'he' ? el.dataset.he : el.dataset.en;
     });
+    // Error and status messages already on screen switch language too.
+    document.querySelectorAll('.field-err').forEach(p=>{ p.textContent = fieldMessages[p.dataset.key][lang]; });
+    document.querySelectorAll('.form-status[data-key]').forEach(s=>{ s.textContent = formMessages[s.dataset.key][lang]; });
   }
   function toggleLang(){
     lang = lang === 'he' ? 'en' : 'he';
@@ -1087,6 +1122,7 @@
       });
       row.classList.toggle('show', show);
       row.querySelectorAll('input,textarea,select').forEach(el=>{ el.disabled = !show; });
+      if(!show) setRowError(row, null);
     });
   }
   document.querySelectorAll('.reg-form').forEach(form=>{
@@ -1095,52 +1131,159 @@
     updateConditions(form);
   });
 
+  // ---------- validation ----------
+  // Mirrors the server rules in lib/registration.js; the server checks again either way.
+  const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+  function validPhone(v){
+    // digits, spaces, dashes, parentheses, optional leading +; 9-15 digits (050-1234567, 03-1234567, +972 50 123 4567)
+    if(!/^\+?[0-9(][0-9\s\-()]{6,19}$/.test(v)) return false;
+    const digits = v.replace(/\D/g, '').length;
+    return digits >= 9 && digits <= 15;
+  }
+  // Returns the fieldMessages key for the first problem with this input, or null.
+  function fieldError(el){
+    if(el.disabled) return null;
+    if(el.type === 'radio'){
+      if(!el.required) return null;
+      return el.form.querySelector(`input[name="${el.name}"]:checked`) ? null : 'choose';
+    }
+    if(el.type === 'number' && el.validity.badInput) return 'grade';
+    const v = el.value.trim();
+    if(!v) return el.required ? (el.tagName === 'SELECT' ? 'choose' : 'required') : null;
+    if(el.type === 'email' && (!EMAIL_RE.test(v) || v.length > 254)) return 'email';
+    if(el.type === 'tel' && !validPhone(v)) return 'phone';
+    if(el.type === 'url' && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v)) return 'url';
+    if(el.type === 'number'){
+      const n = Number(v);
+      if(!Number.isInteger(n) || n < Number(el.min) || n > Number(el.max)) return 'grade';
+    }
+    return null;
+  }
+  function fieldsOf(row){
+    return [...row.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]),select,textarea')];
+  }
+  function setRowError(row, key){
+    let p = row.querySelector(':scope > .field-err');
+    row.classList.toggle('invalid', !!key);
+    fieldsOf(row).forEach(el=>{ if(key) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); });
+    if(!key){ if(p) p.remove(); return; }
+    if(!p){ p = document.createElement('p'); p.className = 'field-err'; row.append(p); }
+    p.dataset.key = key;
+    p.textContent = fieldMessages[key][lang];
+  }
+  function validateRow(row){
+    let key = null;
+    for(const el of fieldsOf(row)){ key = fieldError(el); if(key) break; }
+    setRowError(row, key);
+    return !key;
+  }
+  // Validates every visible row; returns the first invalid row (or null).
+  function validateForm(form){
+    let first = null;
+    form.querySelectorAll('.form-row').forEach(row=>{
+      if(!validateRow(row) && !first) first = row;
+    });
+    return first;
+  }
+  function focusRow(row){
+    row.scrollIntoView({behavior:'smooth', block:'center'});
+    const el = fieldsOf(row).find(el=>!el.disabled);
+    if(el) el.focus({preventScroll:true});
+  }
+  function setStatus(form, key){
+    const status = form.querySelector('.form-status');
+    status.classList.remove('show','ok','err');
+    if(!key){ delete status.dataset.key; status.textContent = ''; return; }
+    status.dataset.key = key;
+    status.textContent = formMessages[key][lang];
+    status.classList.add('show', key === 'ok' ? 'ok' : 'err');
+  }
+
+  document.querySelectorAll('.reg-form').forEach(form=>{
+    form.noValidate = true; // we show our own messages instead of the browser's bubbles
+    // Check a field when the user leaves it (only if they typed something, so empty fields
+    // don't nag before submitting); once a row shows an error, re-check it as they fix it.
+    form.addEventListener('focusout', (e)=>{
+      const row = e.target.closest('.form-row');
+      if(row && e.target.value && e.target.value.trim() && e.target.type !== 'radio') validateRow(row);
+    });
+    const recheck = (e)=>{
+      const row = e.target.closest('.form-row');
+      if(row && row.classList.contains('invalid')) validateRow(row);
+    };
+    form.addEventListener('input', recheck);
+    form.addEventListener('change', recheck);
+  });
+
   // ---------- registration forms ----------
   // Saves to our database through the serverless function in api/register.js.
   async function saveToDb(form, fd){
-    if(fd.has('botcheck')) return; // honeypot ticked: a bot, don't store it
+    if(fd.has('botcheck')) return { ok:true }; // honeypot ticked: a bot, don't store it
     const data = {};
     for(const [k, v] of fd.entries()){
       if(k === 'access_key' || k === 'subject' || k === 'from_name') continue;
       data[k] = String(v);
     }
-    const res = await fetch('/api/register', {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ form: form.id.replace(/^form-/, ''), data }),
-    });
-    if(!res.ok) throw new Error('db save failed: ' + res.status);
+    try{
+      const res = await fetch('/api/register', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ form: form.id.replace(/^form-/, ''), data }),
+      });
+      const body = await res.json().catch(()=>({}));
+      return { ok: res.ok, status: res.status, fields: Array.isArray(body.fields) ? body.fields : [] };
+    }catch{
+      return { ok:false, status:0, fields:[] };
+    }
   }
-  const formMessages = {
-    ok: { he:'תודה! הפרטים נשלחו בהצלחה, נחזור אליכם בקרוב.', en:"Thanks! Your details were submitted. We'll be in touch soon." },
-    err: { he:'משהו השתבש. נסו שוב או שלחו מייל ל-code4good.idc@gmail.com', en:'Something went wrong. Please try again or email code4good.idc@gmail.com' },
-  };
+  // The server rejected these fields: show an error on each one.
+  function showServerErrors(form, names){
+    let first = null;
+    for(const name of names){
+      const el = form.querySelector(`[name="${CSS.escape(name)}"]:not(:disabled)`);
+      const row = el && el.closest('.form-row');
+      if(!row) continue;
+      const key = fieldError(el) || { email:'email', tel:'phone', url:'url', number:'grade' }[el.type] || 'invalid';
+      setRowError(row, key);
+      first ??= row;
+    }
+    return first;
+  }
   document.querySelectorAll('.reg-form').forEach(form=>{
     form.addEventListener('submit', async (e)=>{
       e.preventDefault();
       const btn = form.querySelector('button[type="submit"]');
-      const status = form.querySelector('.form-status');
+      setStatus(form, null);
+      const bad = validateForm(form);
+      if(bad){ setStatus(form, 'fix'); focusRow(bad); return; }
       btn.disabled = true;
-      status.classList.remove('show','ok','err');
       try{
         const fd = new FormData(form);
-        // Two destinations in parallel: our database (the record we work from)
-        // and Web3Forms (an email notification). Success if either one accepted it.
-        const toDb = saveToDb(form, fd);
-        const toEmail = fetch('https://api.web3forms.com/submit', {
-          method:'POST',
-          headers:{ 'Accept':'application/json' },
-          body: fd,
-        }).then(r=>r.json()).then(data=>{ if(!data.success) throw new Error(data.message || 'submit failed'); });
-        const results = await Promise.allSettled([toDb, toEmail]);
-        if(!results.some(r=>r.status === 'fulfilled')) throw new Error('all destinations failed');
+        // Our database first (the record we work from). If it rejects the answers, show
+        // which fields to fix and send nothing else. Otherwise also send the Web3Forms
+        // email notification; success if either one accepted it.
+        const db = await saveToDb(form, fd);
+        if(db.status === 400 && db.fields.length){
+          const row = showServerErrors(form, db.fields);
+          setStatus(form, row ? 'fix' : 'err');
+          if(row) focusRow(row);
+          return;
+        }
+        if(db.status === 429){ setStatus(form, 'rate'); return; }
+        let emailed = false;
+        if(!db.ok){
+          emailed = await fetch('https://api.web3forms.com/submit', { method:'POST', headers:{ 'Accept':'application/json' }, body: fd })
+            .then(r=>r.json()).then(d=>!!d.success).catch(()=>false);
+        }else{
+          fetch('https://api.web3forms.com/submit', { method:'POST', headers:{ 'Accept':'application/json' }, body: fd, keepalive:true }).catch(()=>{});
+        }
+        if(!db.ok && !emailed) throw new Error('all destinations failed');
         form.reset();
         if(form.querySelector('.form-row.cond')) updateConditions(form);
-        status.textContent = formMessages.ok[lang];
-        status.classList.add('show','ok');
+        form.querySelectorAll('.form-row.invalid').forEach(row=>setRowError(row, null));
+        setStatus(form, 'ok');
       }catch(err){
-        status.textContent = formMessages.err[lang];
-        status.classList.add('show','err');
+        setStatus(form, 'err');
       }finally{
         btn.disabled = false;
       }
