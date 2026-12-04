@@ -91,6 +91,28 @@
     transition:all .2s;
   }
   .lang-btn:hover{border-color:var(--teal-500);color:var(--teal-600);}
+  /* burger menu (small screens only) */
+  .menu-btn{
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    width:40px;height:38px;border-radius:12px;border:1.5px solid var(--border);
+  }
+  .menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s;}
+  .nav.menu-open .menu-btn span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+  .nav.menu-open .menu-btn span:nth-child(2){opacity:0;}
+  .nav.menu-open .menu-btn span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+  @media (max-width:900px){
+    .menu-btn{display:inline-flex;}
+    .nav-links{
+      display:none;position:absolute;top:100%;left:0;right:0;
+      flex-direction:column;align-items:stretch;gap:0;
+      padding:4px 28px 12px;background:#fff;
+      border-top:1px solid var(--border);box-shadow:0 12px 24px rgba(15,23,42,.08);
+    }
+    .nav-links a{padding:14px 0;font-size:1.05rem;opacity:1;border-bottom:1px solid var(--border);}
+    .nav-links a:last-child{border-bottom:0;}
+    .nav.menu-open{background:#fff;box-shadow:var(--shadow-sm);}
+    .nav.menu-open .nav-links{display:flex;}
+  }
   .btn{
     display:inline-flex;align-items:center;gap:8px;
     padding:12px 24px;border-radius:999px;
@@ -431,7 +453,7 @@
 <nav class="nav" id="nav">
   <div class="wrap nav-inner">
     <a href="#top" class="logo"><span class="brace">{</span>Code4Good<span class="brace">}</span></a>
-    <div class="nav-links">
+    <div class="nav-links" id="navLinks">
       <a href="#about"><span class="i18n" data-he="מי אנחנו" data-en="About">מי אנחנו</span></a>
       <a href="#how"><span class="i18n" data-he="איך זה עובד" data-en="How it Works">איך זה עובד</span></a>
       <a href="#projects"><span class="i18n" data-he="פרויקטים" data-en="Projects">פרויקטים</span></a>
@@ -440,6 +462,9 @@
     <div class="nav-actions">
       <button class="lang-btn" id="langBtn" onclick="toggleLang()">
         <span id="langBtnText">EN</span>
+      </button>
+      <button class="menu-btn" id="menuBtn" aria-controls="navLinks" aria-expanded="false" aria-label="תפריט">
+        <span></span><span></span><span></span>
       </button>
       <a href="#join" class="btn btn-primary"><span class="i18n" data-he="הצטרפו אלינו" data-en="Get Involved">הצטרפו אלינו</span></a>
     </div>
@@ -1054,6 +1079,7 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
     document.getElementById('langBtnText').textContent = lang === 'he' ? 'EN' : 'עב';
+    document.getElementById('menuBtn').setAttribute('aria-label', lang === 'he' ? 'תפריט' : 'Menu');
     document.querySelectorAll('.i18n').forEach(el=>{
       el.textContent = lang === 'he' ? el.dataset.he : el.dataset.en;
     });
@@ -1073,6 +1099,18 @@
   window.addEventListener('scroll', ()=>{
     navEl.classList.toggle('scrolled', window.scrollY > 40);
   });
+
+  // ---------- burger menu (small screens) ----------
+  const menuBtn = document.getElementById('menuBtn');
+  function setMenu(open){
+    navEl.classList.toggle('menu-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  }
+  menuBtn.addEventListener('click', ()=>setMenu(!navEl.classList.contains('menu-open')));
+  document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click', ()=>setMenu(false)));
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') setMenu(false); });
+  document.addEventListener('click', (e)=>{ if(!navEl.contains(e.target)) setMenu(false); });
+  matchMedia('(min-width:901px)').addEventListener('change', (e)=>{ if(e.matches) setMenu(false); });
 
   // ---------- project filters ----------
   function setFilter(cat, btn){
