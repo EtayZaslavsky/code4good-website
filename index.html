@@ -189,6 +189,8 @@
   }
   .hero-cta{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:70px;}
   .hero-cta .btn{padding:15px 30px;font-size:1rem;}
+  .btn-icon{display:inline-block;}
+  html[dir="rtl"] .btn-icon{transform:scaleX(-1);}
   .hero-stats{
     display:grid;grid-template-columns:repeat(4,1fr);
     gap:20px;max-width:900px;margin:0 auto;
@@ -499,8 +501,7 @@
     </h1>
     <p class="lead i18n" data-he="Code4Good מגשרת בין סטודנטים למדעי המחשב באוניברסיטת רייכמן לבין עמותות וארגונים חברתיים, ובונה עבורם פתרונות טכנולוגיים אמיתיים, בהתנדבות מלאה, מאז 2020." data-en="Code4Good connects Computer Science students at Reichman University with nonprofits and social organizations, building real technological solutions for them, fully volunteer-based, since 2020.">Code4Good מגשרת בין סטודנטים למדעי המחשב באוניברסיטת רייכמן לבין עמותות וארגונים חברתיים, ובונה עבורם פתרונות טכנולוגיים אמיתיים, בהתנדבות מלאה, מאז 2020.</p>
     <div class="hero-cta">
-      <a href="#join" class="btn btn-primary">🚀 <span class="i18n" data-he="הצטרפו כסטודנטים" data-en="Join as a Student">הצטרפו כסטודנטים</span></a>
-      <a href="#join" class="btn btn-ghost"><span class="i18n" data-he="אנחנו עמותה? בואו נדבר" data-en="We're an NGO? Let's Talk">אנחנו עמותה? בואו נדבר</span></a>
+      <a href="#join" class="btn btn-primary"><span class="btn-icon" aria-hidden="true">🚀</span><span class="i18n" data-he="הצטרפו כסטודנטים" data-en="Join as a Student">הצטרפו כסטודנטים</span></a>
     </div>
     <div class="hero-stats">
       <div class="hstat"><span class="num">2020</span><span class="lbl i18n" data-he="שנת ההקמה" data-en="Founded">שנת ההקמה</span></div>
