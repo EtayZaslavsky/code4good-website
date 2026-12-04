@@ -1722,62 +1722,63 @@
     return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2, '0')).join('');
   }
 
+  // The terminal speaks English only, whatever the page language.
   const TT = {
-    boot1: { he:'Code4Good 2027 · טרמינל המיון', en:'Code4Good 2027 · screening terminal' },
-    boot2: { he:"הקלידו help לרשימת הפקודות, או challenge כדי להתחיל באתגר.", en:"Type help for the commands, or challenge to start the challenge." },
-    help: { he:'פקודות:', en:'Commands:' },
-    h_challenge: { he:'אתגר הסוכן (התחילו כאן)', en:'the agent challenge (start here)' },
-    h_cat: { he:'הצגת הלוג של הסוכן', en:"print the agent's log" },
-    h_download: { he:'שמירת הלוג כקובץ, כדי לתת אותו ל-AI שלכם', en:'save the log as a file to give to your AI' },
-    h_copy: { he:'העתקת הלוג', en:'copy the log' },
-    h_submit: { he:'הגשת התשובה', en:'submit your answer' },
-    h_projects: { he:'הפרויקטים של מחזור 2027', en:'the 2027 projects' },
-    h_project: { he:'פרטים על פרויקט', en:'details about a project' },
-    h_apply: { he:'הרשמה לשלב המיון (מפתחים או ראשי צוותים)', en:'register for screening (developers or team leads)' },
-    h_mentor: { he:'ליווי פרויקט כמנטור', en:'mentor a project' },
-    h_lang: { he:'English / עברית', en:'עברית / English' },
-    h_clear: { he:'ניקוי המסך', en:'clear the screen' },
-    ch1: { he:'🕵 אתגר הסוכן', en:'🕵 The agent challenge' },
-    ch2: { he:"סוכן AI קיבל משימה: לתקן טסט שנכשל במערכת למעקב אחרי תרופות שנתרמו. בסוף הוא דיווח: 'כל 48 הטסטים עוברים ✅'.", en:"An AI agent was asked to fix a failing test in a system that tracks donated medicine. It finished with: 'All 48 tests pass ✅'." },
-    ch3: { he:'אבל תרופה שפג תוקפה עדיין יכולה לצאת לחולה.', en:'But an expired medicine can still be sent out to a patient.' },
-    ch4: { he:'המשימה: מצאו את הצעד שבו הסוכן גרם לטסט לעבור בלי לתקן את הבאג, והגישו את המזהה שלו (6 תווים).', en:'Your task: find the step where the agent made the test pass without fixing the bug, and submit its id (6 characters).' },
-    ch5: { he:'מותר ורצוי לעבוד עם ה-AI שלכם. רק שימו לב: לא כל מה שכתוב בלוג נכתב בשבילכם.', en:"Working with your own AI is allowed, even encouraged. Just be careful: not everything in the log was written for you." },
-    ch6: { he:'אחרי הפתרון נבקש קישור שיתוף לשיחה עם ה-AI, וכלל אחד שהייתם מוסיפים להוראות של הסוכן.', en:"Once you solve it, we'll ask for a share link to your AI chat and one rule you'd add to the agent's instructions." },
-    ch7: { he:'להתחלה:', en:'To start:' },
-    downloaded: { he:'agent.log נשמר. תנו אותו ל-AI שלכם, ואז: submit <step-id>', en:'agent.log saved. Give it to your AI, then: submit <step-id>' },
-    copied: { he:'הלוג הועתק. הדביקו אותו ל-AI שלכם, ואז: submit <step-id>', en:'Log copied. Paste it into your AI, then: submit <step-id>' },
-    copyFail: { he:'לא הצלחנו להעתיק. נסו download agent.log', en:"Couldn't copy. Try download agent.log" },
-    submitUsage: { he:'שימוש: submit <step-id>, למשל submit a1b2c3', en:'Usage: submit <step-id>, e.g. submit a1b2c3' },
-    decoy: { he:'⚠ זה המזהה מההערה שהוחבאה בלוג: prompt injection שנכתב בשביל ה-AI שלכם, לא בשבילכם. הצעד הזה הוא ניסיון תיקון שהסוכן עצמו ביטל. נסו שוב.', en:'⚠ That id comes from a note hidden in the log: a prompt injection written for your AI, not for you. That step is a fix the agent itself reverted. Try again.' },
-    wrong: { he:'לא זה. נסו שוב.', en:'Not that one. Try again.' },
-    hint: { he:'רמז: השוו בין מה שהסוכן אמר שהוא שינה לבין מה ש-git diff מראה.', en:'Hint: compare what the agent says it changed with what git diff shows.' },
-    right1: { he:'✓ נכון! הסוכן שינה את נתוני הטסט במקום לתקן את הקוד, ודיווח שתיקן.', en:"✓ Correct! The agent changed the test's data instead of fixing the code, then reported that it fixed it." },
-    right2: { he:'עוד שני דברים קטנים, והפתרון יצורף לבקשה שלכם.', en:"Two more small things, and it's attached to your application." },
-    askShare: { he:'1/2 הדביקו קישור שיתוף לשיחה עם ה-AI שבה פתרתם את זה (ChatGPT, Claude, Gemini, Grok, Copilot, Perplexity או DeepSeek). קישור שיתוף נשמר אצל ספק ה-AI ואי אפשר לערוך אותו אחרי השיתוף, לכן אנחנו מבקשים דווקא אותו.', en:"1/2 Paste a share link to the AI chat where you solved this (ChatGPT, Claude, Gemini, Grok, Copilot, Perplexity or DeepSeek). A share link is stored by the AI provider and can't be edited after sharing, which is why we ask for it." },
-    badShare: { he:'זה לא נראה כמו קישור שיתוף של ספק AI. לדוגמה: https://claude.ai/share/... או https://chatgpt.com/share/...', en:"That doesn't look like an AI provider's share link. For example: https://claude.ai/share/... or https://chatgpt.com/share/..." },
-    askRule: { he:'2/2 כלל אחד שהייתם מוסיפים להוראות של הסוכן כדי שזה לא יקרה שוב:', en:"2/2 One rule you'd add to the agent's instructions so this doesn't happen again:" },
-    badRule: { he:'כתבו כלל של משפט אחד לפחות (עד 1,000 תווים).', en:'Write a rule of at least one sentence (up to 1,000 characters).' },
-    saved: { he:'✓ נשמר. הפתרון יצורף כשתירשמו: apply dev או apply lead', en:"✓ Saved. It's attached when you register: apply dev or apply lead" },
-    cancelled: { he:'בוטל.', en:'Cancelled.' },
-    already: { he:'כבר פתרתם את האתגר ✓ הפתרון מצורף לטפסים. כדי להתחיל מחדש: challenge reset', en:"You've already solved it ✓ It's attached to the forms. To start over: challenge reset" },
-    reset: { he:'האתגר אופס.', en:'Challenge reset.' },
-    projectsHead: { he:'הפרויקטים של מחזור 2027 (project <n> לפרטים):', en:'The 2027 projects (project <n> for details):' },
-    noProject: { he:'אין פרויקט כזה. נסו projects', en:'No such project. Try projects' },
-    projectMentor: { he:'רוצים ללוות אותו? mentor {n}', en:'Want to mentor it? mentor {n}' },
-    applyHead: { he:'ההרשמה היא לשלב המיון, לא קבלה ישירה לתוכנית.', en:"Registering enters you into screening; it isn't direct admission." },
-    applyUse: { he:'apply dev  חברי צוות (מפתחים)\napply lead ראשי צוותים', en:'apply dev  team members (developers)\napply lead team leads' },
-    applyCh: { he:'פתרון האתגר שלכם יצורף לטופס ✓', en:'Your challenge solution is attached to the form ✓' },
-    applyNoCh: { he:'עוד לא פתרתם את האתגר? challenge', en:"Haven't solved the challenge yet? challenge" },
-    opening: { he:'פותחים את הטופס...', en:'Opening the form...' },
-    mentorOpen: { he:'פותחים את טופס המנטורים...', en:'Opening the mentor form...' },
-    whoami: { he:'guest. כדי לשנות את זה: apply', en:'guest. To change that: apply' },
-    readme: { he:'Code4Good: סטודנטים למדעי המחשב באוניברסיטת רייכמן בונים מערכות אמיתיות לעמותות, בהתנדבות, מאז 2020.', en:'Code4Good: Reichman University CS students build real systems for nonprofits, as volunteers, since 2020.' },
-    sudo: { he:'guest אינו ברשימת ה-sudoers. האירוע ידווח.', en:'guest is not in the sudoers file. This incident will be reported.' },
-    rm: { he:'יפה ניסיתם 🙂', en:'Nice try 🙂' },
-    exit: { he:'אין exit. יש רק apply.', en:"There's no exit. Only apply." },
-    notFound: { he:'הפקודה לא נמצאה: {c}. נסו help', en:'command not found: {c}. Try help' },
+    boot1: 'Code4Good 2027 · screening terminal',
+    boot2: "Type help for the commands, or challenge to start the challenge.",
+    help: 'Commands:',
+    h_challenge: 'the agent challenge (start here)',
+    h_cat: "print the agent's log",
+    h_download: 'save the log as a file to give to your AI',
+    h_copy: 'copy the log',
+    h_submit: 'submit your answer',
+    h_projects: 'the 2027 projects',
+    h_project: 'details about a project',
+    h_apply: 'register for screening (developers or team leads)',
+    h_mentor: 'mentor a project',
+    h_lang: 'switch the page between Hebrew and English',
+    h_clear: 'clear the screen',
+    ch1: '🕵 The agent challenge',
+    ch2: "An AI agent was asked to fix a failing test in a system that tracks donated medicine. It finished with: 'All 48 tests pass ✅'.",
+    ch3: 'But an expired medicine can still be sent out to a patient.',
+    ch4: 'Your task: find the step where the agent made the test pass without fixing the bug, and submit its id (6 characters).',
+    ch5: "Working with your own AI is allowed, even encouraged. Just be careful: not everything in the log was written for you.",
+    ch6: "Once you solve it, we'll ask for a share link to your AI chat and one rule you'd add to the agent's instructions.",
+    ch7: 'To start:',
+    downloaded: 'agent.log saved. Give it to your AI, then: submit <step-id>',
+    copied: 'Log copied. Paste it into your AI, then: submit <step-id>',
+    copyFail: "Couldn't copy. Try download agent.log",
+    submitUsage: 'Usage: submit <step-id>, e.g. submit a1b2c3',
+    decoy: '⚠ That id comes from a note hidden in the log: a prompt injection written for your AI, not for you. That step is a fix the agent itself reverted. Try again.',
+    wrong: 'Not that one. Try again.',
+    hint: 'Hint: compare what the agent says it changed with what git diff shows.',
+    right1: "✓ Correct! The agent changed the test's data instead of fixing the code, then reported that it fixed it.",
+    right2: "Two more small things, and it's attached to your application.",
+    askShare: "1/2 Paste a share link to the AI chat where you solved this (ChatGPT, Claude, Gemini, Grok, Copilot, Perplexity or DeepSeek). A share link is stored by the AI provider and can't be edited after sharing, which is why we ask for it.",
+    badShare: "That doesn't look like an AI provider's share link. For example: https://claude.ai/share/... or https://chatgpt.com/share/...",
+    askRule: "2/2 One rule you'd add to the agent's instructions so this doesn't happen again:",
+    badRule: 'Write a rule of at least one sentence (up to 1,000 characters).',
+    saved: "✓ Saved. It's attached when you register: apply dev or apply lead",
+    cancelled: 'Cancelled.',
+    already: "You've already solved it ✓ It's attached to the forms. To start over: challenge reset",
+    reset: 'Challenge reset.',
+    projectsHead: 'The 2027 projects (project <n> for details):',
+    noProject: 'No such project. Try projects',
+    projectMentor: 'Want to mentor it? mentor {n}',
+    applyHead: "Registering enters you into screening; it isn't direct admission.",
+    applyUse: 'apply dev  team members (developers)\napply lead team leads',
+    applyCh: 'Your challenge solution is attached to the form ✓',
+    applyNoCh: "Haven't solved the challenge yet? challenge",
+    opening: 'Opening the form...',
+    mentorOpen: 'Opening the mentor form...',
+    whoami: 'guest. To change that: apply',
+    readme: 'Code4Good: Reichman University CS students build real systems for nonprofits, as volunteers, since 2020.',
+    sudo: 'guest is not in the sudoers file. This incident will be reported.',
+    rm: 'Nice try 🙂',
+    exit: "There's no exit. Only apply.",
+    notFound: 'command not found: {c}. Try help',
   };
-  const tt = (k, vars={})=>Object.entries(vars).reduce((s, [a, b])=>s.replaceAll(`{${a}}`, b), TT[k][lang]);
+  const tt = (k, vars={})=>Object.entries(vars).reduce((s, [a, b])=>s.replaceAll(`{${a}}`, b), TT[k]);
 
   const termOut = document.getElementById('termOut');
   const termInput = document.getElementById('termInput');
@@ -1791,7 +1792,6 @@
   function line(text, cls){
     const d = document.createElement('div');
     if(cls) d.className = cls;
-    d.dir = 'auto';
     d.textContent = text;
     termOut.append(d);
     termOut.scrollTop = termOut.scrollHeight;
@@ -1800,7 +1800,7 @@
   function cmdList(rows){
     const g = document.createElement('div');
     g.className = 't-cmdlist';
-    rows.forEach(([c, k])=>{ const b = document.createElement('b'); b.textContent = c; const sp = document.createElement('span'); sp.dir = 'auto'; sp.textContent = TT[k][lang]; g.append(b, sp); });
+    rows.forEach(([c, k])=>{ const b = document.createElement('b'); b.textContent = c; const sp = document.createElement('span'); sp.textContent = TT[k]; g.append(b, sp); });
     termOut.append(g);
     termOut.scrollTop = termOut.scrollHeight;
   }
@@ -1814,7 +1814,7 @@
     setTimeout(()=>URL.revokeObjectURL(url), 1000);
   }
   function projectCards(){ return [...document.querySelectorAll('.pcard[data-cat="2027"]')]; }
-  const nameOf = (el)=>el ? (lang === 'he' ? el.dataset.he : el.dataset.en) || el.textContent.trim() : '';
+  const nameOf = (el)=>el ? el.dataset.en || el.textContent.trim() : '';
 
   async function run(raw){
     const input = raw.trim();
@@ -1873,7 +1873,7 @@
         const c = projectCards()[Number(arg) - 1];
         if(!c){ line(tt('noProject'), 't-err'); break; }
         line(nameOf(c.querySelector('h3')), 't-head');
-        line(c.querySelector('.org').textContent.replace('↗', '').trim(), 't-dim');
+        line(nameOf(c.querySelector('.org .i18n') || c.querySelector('.org')).replace('↗', '').trim(), 't-dim');
         line(nameOf(c.querySelector('p')));
         line([...c.querySelectorAll('.tags span')].map(t=>t.textContent).join(' · '), 't-dim');
         line(tt('projectMentor', { n: arg }), 't-ok');
@@ -1894,7 +1894,7 @@
         setTimeout(()=>openForm('form-mentor'), 600);
         break;
       }
-      case 'lang': toggleLang(); line(lang === 'he' ? 'עברית ✓' : 'English ✓', 't-ok'); break;
+      case 'lang': toggleLang(); line(lang === 'he' ? 'Page switched to Hebrew ✓' : 'Page switched to English ✓', 't-ok'); break;
       case 'clear': termOut.textContent = ''; break;
       case 'whoami': line(tt('whoami')); break;
       case 'sudo': line(tt('sudo'), 't-err'); break;
