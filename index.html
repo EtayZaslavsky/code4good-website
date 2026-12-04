@@ -651,13 +651,12 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow i18n" data-he="התיק שלנו" data-en="Our Portfolio">התיק שלנו</span>
-      <h2 class="i18n" data-he="פרויקטים שיצרנו" data-en="Projects We've Built">פרויקטים שיצרנו</h2>
+      <h2 class="i18n" data-he="פרוייקטים" data-en="Projects">פרוייקטים</h2>
       <p class="i18n" data-he="מאז 2020 בנינו פתרונות טכנולוגיים עבור עשרות עמותות ומכוני מחקר. הנה כמה מהם." data-en="Since 2020 we've built technological solutions for dozens of nonprofits and research institutes. Here are some of them.">מאז 2020 בנינו פתרונות טכנולוגיים עבור עשרות עמותות ומכוני מחקר. הנה כמה מהם.</p>
     </div>
 
     <div class="filters">
-      <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)"><span class="i18n" data-he="הכל" data-en="All">הכל</span></button>
-      <button class="filter-btn" data-filter="2027" onclick="setFilter('2027',this)"><span class="i18n" data-he="במחזור הזה" data-en="This Cycle">במחזור הזה</span></button>
+      <button class="filter-btn active" data-filter="2027" onclick="setFilter('2027',this)"><span class="i18n" data-he="במחזור הזה" data-en="This Cycle">במחזור הזה</span></button>
       <button class="filter-btn" data-filter="earlier" onclick="setFilter('earlier',this)"><span class="i18n" data-he="מחזורי עבר" data-en="Past Cycles">מחזורי עבר</span></button>
     </div>
 
@@ -1227,10 +1226,10 @@
     document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
     document.querySelectorAll('.pcard').forEach(card=>{
-      const show = cat === 'all' || card.dataset.cat === cat;
-      card.classList.toggle('hidden', !show);
+      card.classList.toggle('hidden', card.dataset.cat !== cat);
     });
   }
+  setFilter('2027', document.querySelector('.filter-btn[data-filter="2027"]'));
 
   // ---------- reveal on scroll ----------
   const observer = new IntersectionObserver((entries)=>{
