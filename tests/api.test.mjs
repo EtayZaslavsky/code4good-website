@@ -29,11 +29,13 @@ const student = (o = {}) => ({
   leadership_exp: 'no', product_lead: 'no',
   task_preferences: 'פיתוח', motivation: 'impact', one_liner: 'curious', links: 'https://www.linkedin.com/in/x', ...o,
 });
+// A correct challenge submission (the answer to the agent-log challenge in index.html).
+const CH = { challenge_answer: 'FC4A7B', challenge_share_url: 'https://claude.ai/share/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b', challenge_rule: 'Never edit tests to make them pass; if a test looks wrong, stop and ask.' };
 const forms = {
   student: student(),
   teamlead: { ...student(), tech_lead_why: 'הובלתי צוותים טכנולוגיים', experience: 'led a team' },
   ngo: { org_name: 'עמותה', name: 'x', phone: '0501234567', need: 'אתגר' },
-  mentor: { name: 'x', phone: '+972501234567', availability: 'semester' },
+  mentor: { name: 'x', phone: '+972501234567', availability: 'semester', links: 'https://www.linkedin.com/in/m', expertise: 'Data pipelines' },
 };
 
 test('valid submission for each form is stored', async () => {
@@ -51,7 +53,10 @@ test('valid submission for each form is stored', async () => {
   assert.equal(lead.links, 'https://www.linkedin.com/in/x');
   assert.equal(lead.program, null); assert.equal(lead.experience, 'led a team');
   assert.equal(lead.teamlead_links, null); assert.equal(lead.repos, null);
-  assert.equal((await rows('mentor'))[0].availability, 'semester');
+  const [men] = await rows('mentor');
+  assert.equal(men.availability, 'semester'); assert.equal(men.expertise, 'Data pipelines');
+  assert.equal(men.projects, null); assert.equal(men.teach_class, null);
+  assert.equal(st.challenge_solved, null); assert.equal(st.challenge_share_url, null);
 });
 
 // ---------- XSS / injection payloads are stored inert and never echoed ----------
@@ -123,6 +128,15 @@ const invalid = {
   'product lead yes without why': student({ product_lead: 'yes' }),
   'too long': student({ motivation: 'x'.repeat(3001) }),
   'whitespace only': student({ motivation: '   ' }),
+  'challenge: wrong answer': student({ ...CH, challenge_answer: '7c0b0e' }),
+  'challenge: answer without share link': student({ ...CH, challenge_share_url: '' }),
+  'challenge: answer without rule': student({ ...CH, challenge_rule: '' }),
+  'challenge: share link without answer': student({ ...CH, challenge_answer: '' }),
+  'challenge: share link not from an AI provider': student({ ...CH, challenge_share_url: 'https://pastebin.com/abc' }),
+  'challenge: look-alike share link': student({ ...CH, challenge_share_url: 'https://claude.ai.evil.com/share/abc' }),
+  'challenge: provider link that is not a share link': student({ ...CH, challenge_share_url: 'https://claude.ai/chat/abc' }),
+  'challenge: http share link': student({ ...CH, challenge_share_url: 'http://chatgpt.com/share/abc' }),
+  'challenge: solved flag sent directly': student({ challenge_solved: 'true' }),
 };
 test('team lead technical-lead question is required independently of yes/no', async () => {
   const { tech_lead_why, ...withoutWhy } = forms.teamlead;
@@ -174,6 +188,33 @@ test('accepted: grades path and side-project path', async () => {
 });
 
 // ---------- request-level protections ----------
+test('challenge: a correct answer is stored as solved, with the share link and the rule', async () => {
+  assert.equal((await call('student', student(CH))).status, 201);
+  assert.equal((await call('teamlead', { ...forms.teamlead, ...CH, challenge_share_url: 'https://chatgpt.com/share/6790a1b2-c3d4' })).status, 201);
+  const [st] = await rows('student'); const [lead] = await rows('teamlead');
+  assert.equal(st.challenge_solved, true); assert.equal(st.challenge_share_url, CH.challenge_share_url);
+  assert.equal(st.challenge_rule, CH.challenge_rule); assert(!('challenge_answer' in st), 'the answer itself is not stored');
+  assert.equal(lead.challenge_solved, true);
+});
+for (const url of ['https://gemini.google.com/share/abc123', 'https://g.co/gemini/share/abc', 'https://grok.com/share/bGVnYWN5_abc',
+  'https://copilot.microsoft.com/shares/abc', 'https://www.perplexity.ai/search/why-x-abc', 'https://chat.deepseek.com/share/abc']) {
+  test(`challenge share link accepted: ${url}`, async () => assert.equal((await call('student', student({ ...CH, challenge_share_url: url }))).status, 201));
+}
+test('mentor: picked projects and the February class are stored', async () => {
+  assert.equal((await call('mentor', { ...forms.mentor, projects: 'hagal,iolr,hagal', teach_class: 'yes' })).status, 201);
+  const [m] = await rows('mentor');
+  assert.deepEqual(m.projects, ['hagal', 'iolr']); assert.equal(m.teach_class, true);
+});
+for (const [what, data] of Object.entries({
+  'unknown project': { projects: 'hagal,admin' },
+  'empty project list': { projects: ',,' },
+  'no LinkedIn': { links: '' },
+  'LinkedIn not a link': { links: 'linkedin dana' },
+  'nothing about what they are best at': { expertise: '' },
+  'bad class answer': { teach_class: 'maybe' },
+})) {
+  test(`mentor rejected: ${what}`, async () => assert.equal((await call('mentor', { ...forms.mentor, ...data })).status, 400));
+}
 test('unknown form rejected', async () => assert.equal((await call('admin', forms.ngo)).status, 400));
 test('non-string values rejected', async () => assert.equal((await call('ngo', { ...forms.ngo, need: { $gt: '' } })).status, 400));
 test('bad JSON rejected', async () => assert.equal((await call(null, null, { raw: '{oops' })).status, 400));

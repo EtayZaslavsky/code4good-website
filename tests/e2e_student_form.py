@@ -282,7 +282,21 @@ with sync_playwright() as p:
                 if n > 1: f.locator('.add-repo').click()
                 f.locator(f'[name="repo_{n}_url"]').fill(url); f.locator(f'[name="repo_{n}_desc"]').fill(desc)
         else:
-            for el in f.locator('input[required], textarea[required]').all(): el.fill('0501234567' if el.get_attribute('type') == 'tel' else '<b>בדיקה</b>')
+            for el in f.locator('input[required], textarea[required]').all():
+                kind = el.get_attribute('type')
+                el.fill('0501234567' if kind == 'tel' else 'https://www.linkedin.com/in/test' if kind == 'url' else '<b>בדיקה</b>')
+            # pick two projects from the board, one of them through the project card's button
+            page.locator('.mentor-this[data-project="hagal"]').click(); page.wait_for_timeout(300)
+            f.locator('#projPick button[data-project="iolr"]').click()
+            f.locator('input[name="teach_class"][value="yes"]').check()
+        if fid == 'form-teamlead':
+            # solve the agent challenge in the terminal first; it is attached to the form
+            term = page.locator('#termInput')
+            for c in ['challenge', 'submit 7c0b0e', 'submit fc4a7b', 'https://chatgpt.com/share/6790a1b2-c3d4',
+                      'Never change a test to make it pass; stop and report instead.']:
+                term.fill(c); term.press('Enter'); page.wait_for_timeout(120)
+            check('prompt injection' in page.locator('#termOut').inner_text(), 'decoy answer not flagged')
+            check(f.locator('.challenge-done').is_visible(), 'challenge badge not shown on the team lead form')
         submit_and_wait(page, f)
         check('ok' in f.locator('.form-status').get_attribute('class'), f'{fid} failed')
         last = db_rows()[-1]
@@ -295,6 +309,11 @@ with sync_playwright() as p:
                 check(last.get(field) == expected, f'{fid}: column {field} = {last.get(field)!r}, expected {expected!r}')
             expected_repos = [{'url': u, 'description': d} for u, d in repos]
             check(last.get('repos') == expected_repos, f'{fid}: repos = {last.get("repos")!r}')
+            check(last.get('challenge_solved') is True and last.get('challenge_share_url') == 'https://chatgpt.com/share/6790a1b2-c3d4',
+                  f'{fid}: challenge not stored: {last.get("challenge_solved")!r} {last.get("challenge_share_url")!r}')
+        else:
+            check(sorted(last.get('projects') or []) == ['hagal', 'iolr'] and last.get('teach_class') is True,
+                  f'{fid}: mentor picks not stored: {last.get("projects")!r} {last.get("teach_class")!r}')
         page.context.close()
 
     # ---- 6. double click stores once ----

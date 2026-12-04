@@ -51,6 +51,11 @@ const applicationFields = ({ required = false } = {}) => {
     ai_chat_url: varchar('ai_chat_url', { length: 500 }),
     ai_chat_text: varchar('ai_chat_text', { length: 20000 }),
     anything_else: varchar('anything_else', { length: 3000 }),
+    // The AI-agent challenge from the site's terminal: solved (answer checked by the API), the
+    // provider-hosted share link of the AI session, and the rule they'd add to the agent's instructions.
+    challenge_solved: boolean('challenge_solved'),
+    challenge_share_url: varchar('challenge_share_url', { length: 500 }),
+    challenge_rule: varchar('challenge_rule', { length: 1000 }),
   };
 };
 const grade = (col) => smallint(col);
@@ -61,6 +66,7 @@ const applicationChecks = (t) => [
   check('links_http', sql`${t.links} ~* '^https?://'`),
   check('cv_link_http', sql`${t.cv_link} ~* '^https?://'`),
   check('ai_chat_url_http', sql`${t.ai_chat_url} ~* '^https?://'`),
+  check('challenge_share_url_https', sql`${t.challenge_share_url} ~* '^https://'`),
 ];
 
 export const students = pgTable('student_registrations', {
@@ -101,9 +107,13 @@ export const ngos = pgTable('ngo_registrations', {
 export const mentors = pgTable('mentor_registrations', {
   ...common(),
   email: varchar('email', { length: 254 }),
-  expertise: varchar('expertise', { length: 300 }),
+  expertise: varchar('expertise', { length: 300 }), // "what I'm best at"
   availability: mentorAvailability('availability'),
   links: varchar('links', { length: 500 }),
+  // 2027 projects they'd like to mentor (lib/registration.js MENTOR_PROJECTS), e.g. ["hagal", "iolr"].
+  projects: jsonb('projects').$type(),
+  // Would they give a class at the team lead training in February?
+  teach_class: boolean('teach_class'),
   ...meta(),
 }, (t) => [index('mentor_registrations_ip_idx').on(t.ip_hash, t.created_at)]);
 
