@@ -48,6 +48,8 @@ const applicationFields = ({ required = false } = {}) => {
     // Up to 3 project repositories: [{ url, description }]
     repos: jsonb('repos').$type(),
     // A chat with an AI development tool the applicant is proud of: a share link and/or the pasted chat.
+    // Since December 2026 ai_chat_text holds the answer to "how do you use AI in development?";
+    // ai_chat_url is no longer asked and keeps older rows.
     ai_chat_url: varchar('ai_chat_url', { length: 500 }),
     ai_chat_text: varchar('ai_chat_text', { length: 20000 }),
     anything_else: varchar('anything_else', { length: 3000 }),

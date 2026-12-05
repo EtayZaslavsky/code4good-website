@@ -395,17 +395,15 @@
   .form-row.repos-row.invalid .repo:not(.incomplete) :is(input,textarea){border-color:var(--border);background:var(--bg-soft);}
   .form-row .row-hint{color:var(--ink-faint);font-size:.8rem;margin:-2px 0 8px;}
   .form-row .sub-fields{display:grid;gap:12px;}
-  .form-row .sub-fields label,.form-row .file-btn{font-weight:500;font-size:.82rem;}
+  .form-row .sub-fields label{font-weight:500;font-size:.82rem;}
   .form-row .repo{display:grid;gap:8px;margin-bottom:12px;}
   .form-row .repo[hidden]{display:none;}
   .form-row .repo textarea{min-height:64px;}
-  .form-row .add-repo,.form-row .file-btn{
+  .form-row .add-repo{
     display:inline-flex;align-items:center;gap:6px;width:auto;margin-top:10px;cursor:pointer;
     color:var(--teal-600);font-weight:700;font-size:.85rem;
   }
   .form-row .add-repo[hidden]{display:none;}
-  .form-row .file-btn input{position:absolute;width:1px;height:1px;opacity:0;}
-  .form-row .file-btn:focus-within{outline:2px solid var(--teal-500);outline-offset:2px;border-radius:6px;}
   .form-row .field-err{color:#b91c1c;font-size:.8rem;font-weight:600;margin-top:6px;}
   .reg-form button[type="submit"]:disabled{opacity:.6;cursor:not-allowed;}
   .form-row .choice{display:flex;gap:22px;flex-wrap:wrap;}
@@ -866,7 +864,7 @@
       <div class="join-card light reveal">
         <div class="join-icon">🧭</div>
         <h3 class="i18n" data-he="ראשי/ות צוות" data-en="Team Leads">ראשי/ות צוות</h3>
-        <p class="i18n" data-he="הובילו צוות פיתוח מול עמותה שותפה: נסיון בפיתוח וניהול, לצד ליווי והכשרה ייעודית לפני תחילת המחזור." data-en="Lead a development team working directly with a partner NGO: development and leadership experience, backed by dedicated training before the cycle starts.">הובילו צוות פיתוח מול עמותה שותפה: נסיון בפיתוח וניהול, לצד ליווי והכשרה ייעודית לפני תחילת המחזור.</p>
+        <p class="i18n" data-he="הובלת צוות של כ-4 סטודנטים שבונה פתרון לעמותה: הנהגת עבודת הצוות, הבאת תוצר איכותי, והסתכלות מוצרית וטכנולוגית כאחד. כ-6+ שעות בשבוע לאורך הסמסטר, ושלושה ימי הכשרה בפברואר לפני תחילת העבודה עם הצוותים." data-en="Lead a team of about 4 students building a solution for a nonprofit: run the team's work, deliver a high-quality product, and think about both product and technology. About 6+ hours a week through the semester, plus three training days in February before work with the teams begins.">הובלת צוות של כ-4 סטודנטים שבונה פתרון לעמותה: הנהגת עבודת הצוות, הבאת תוצר איכותי, והסתכלות מוצרית וטכנולוגית כאחד. כ-6+ שעות בשבוע לאורך הסמסטר, ושלושה ימי הכשרה בפברואר לפני תחילת העבודה עם הצוותים.</p>
         <a href="#form-teamlead" class="btn btn-dark"><span class="i18n" data-he="הרשמה כראש/ת צוות" data-en="Apply as Team Lead">הרשמה כראש/ת צוות</span></a>
       </div>
       <div class="join-card light reveal">
@@ -944,7 +942,7 @@
           <label class="i18n" data-he="פרט." data-en="Please elaborate.">פרט.</label>
           <textarea name="leadership_details" required></textarea>
         </div>
-        <div class="form-row">
+        <div class="form-row" data-not-for="teamlead">
           <label class="i18n" data-he="איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?" data-en="What kind of tasks would you like to do as a volunteer? (e.g. development, research, product specification, team management or working with the NGO) Are there technologies or fields that especially interest you?">איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?</label>
           <textarea name="task_preferences" required></textarea>
         </div>
@@ -982,14 +980,9 @@
           <button type="button" class="add-repo"><span class="i18n" data-he="+ הוספת פרויקט" data-en="+ Add a project">+ הוספת פרויקט</span></button>
         </div>
         <div class="form-row">
-          <label class="i18n" data-he="שיחה עם כלי פיתוח מבוסס AI שאת/ה הכי גאה בה" data-en="A chat with an AI development tool you're most proud of">שיחה עם כלי פיתוח מבוסס AI שאת/ה הכי גאה בה</label>
-          <p class="row-hint i18n" data-he="שתפו קישור לשיחה (למשל מ-Claude, ChatGPT או Cursor), הדביקו אותה, או טענו אותה מקובץ." data-en="Share a link to the chat (e.g. from Claude, ChatGPT or Cursor), paste it, or load it from a file.">שתפו קישור לשיחה (למשל מ-Claude, ChatGPT או Cursor), הדביקו אותה, או טענו אותה מקובץ.</p>
-          <div class="sub-fields">
-            <label><span class="i18n" data-he="קישור לשיחה" data-en="Chat link">קישור לשיחה</span><input type="url" name="ai_chat_url" dir="ltr" placeholder="https://"></label>
-            <label><span class="i18n" data-he="או השיחה עצמה" data-en="Or the chat itself">או השיחה עצמה</span><textarea name="ai_chat_text" maxlength="20000" dir="auto"></textarea></label>
-          </div>
-          <label class="file-btn"><input type="file" accept=".txt,.md,.markdown,.json,.html,.htm,text/*"><span class="i18n" data-he="טעינת השיחה מקובץ" data-en="Load the chat from a file">טעינת השיחה מקובץ</span></label>
-          <p class="row-hint file-note" hidden></p>
+          <label class="i18n" data-he="איך את/ה משתמש/ת ב-AI בפיתוח? ספר/י בפירוט על משהו שפיתחת בעזרת AI." data-en="How do you use AI in development? Tell us in detail about something you built with AI.">איך את/ה משתמש/ת ב-AI בפיתוח? ספר/י בפירוט על משהו שפיתחת בעזרת AI.</label>
+          <p class="row-hint i18n" data-he="באילו כלים, איך נתת לו הקשר ובדקת את מה שכתב, איפה הוא עזר ואיפה הוא טעה." data-en="Which tools, how you gave it context and checked its work, where it helped and where it got things wrong.">באילו כלים, איך נתת לו הקשר ובדקת את מה שכתב, איפה הוא עזר ואיפה הוא טעה.</p>
+          <textarea name="ai_chat_text" maxlength="5000" dir="auto" required></textarea>
         </div>
         </template>
         <div class="form-row">
@@ -1136,6 +1129,7 @@
   sharedFieldsTemplate.before(sharedFieldsTemplate.content.cloneNode(true));
   teamLeadFieldsPlaceholder.before(sharedFieldsTemplate.content.cloneNode(true));
   teamLeadFieldsPlaceholder.remove();
+  document.querySelectorAll('#form-teamlead [data-not-for~="teamlead"]').forEach(row=>row.remove());
 
   // ---------- form messages (Hebrew / English) ----------
   const formMessages = {
@@ -1154,10 +1148,6 @@
     invalid: { he:'הערך בשדה הזה לא תקין', en:'This value is not valid' },
     linkOrCv: { he:'צריך למלא קישור ללינקדאין או לקורות החיים', en:'Please add a LinkedIn or CV link' },
     repoPair: { he:'לכל פרויקט צריך גם קישור וגם תיאור', en:'Each project needs both a link and a description' },
-  };
-  const fileMessages = {
-    cut: { he:'השיחה ארוכה מ-20,000 תווים, אז נטענה רק תחילתה.', en:'The chat is longer than 20,000 characters, so only its beginning was loaded.' },
-    fail: { he:'לא הצלחנו לקרוא את הקובץ. נסו להדביק את השיחה במקום.', en:"We couldn't read that file. Try pasting the chat instead." },
   };
   // Mark required rows with * and explain it once at the top of each form.
   document.querySelectorAll('.reg-form .form-row').forEach(row=>{
@@ -1185,7 +1175,6 @@
     // Partner links go to the site's Hebrew or English version to match.
     document.querySelectorAll('a[data-href-he]').forEach(a=>{ a.href = lang === 'he' ? a.dataset.hrefHe : a.dataset.hrefEn; });
     document.querySelectorAll('.i18n-ph').forEach(el=>{ el.placeholder = lang === 'he' ? el.dataset.phHe : el.dataset.phEn; });
-    document.querySelectorAll('.file-note[data-key]').forEach(p=>{ p.textContent = fileMessages[p.dataset.key][lang]; });
     document.querySelectorAll('.field-err').forEach(p=>{ p.textContent = fieldMessages[p.dataset.key][lang]; });
     document.querySelectorAll('.form-status[data-key]').forEach(s=>{ s.textContent = formMessages[s.dataset.key][lang]; });
   }
@@ -1374,11 +1363,10 @@
     form.addEventListener('change', recheck);
   });
 
-  // ---------- projects (up to 3) and AI chat file ----------
+  // ---------- projects (up to 3) ----------
   function resetExtras(form){
     form.querySelectorAll('.repo').forEach((r, i)=>{ r.hidden = i > 0; });
     form.querySelectorAll('.add-repo').forEach(b=>{ b.hidden = false; });
-    form.querySelectorAll('.file-note').forEach(n=>{ n.hidden = true; delete n.dataset.key; });
   }
   document.querySelectorAll('.add-repo').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -1387,26 +1375,6 @@
       next.hidden = false;
       next.querySelector('input').focus();
       btn.hidden = !btn.closest('.form-row').querySelector('.repo[hidden]');
-    });
-  });
-  document.querySelectorAll('.file-btn input[type="file"]').forEach(input=>{
-    input.addEventListener('change', async ()=>{
-      const row = input.closest('.form-row');
-      const area = row.querySelector('textarea[name="ai_chat_text"]');
-      const note = row.querySelector('.file-note');
-      const file = input.files[0];
-      input.value = '';
-      if(!file) return;
-      let key = null;
-      try{
-        let text = await file.text();
-        const max = Number(area.maxLength) || 20000;
-        if(text.length > max){ text = text.slice(0, max); key = 'cut'; }
-        area.value = text;
-        area.dispatchEvent(new Event('input', { bubbles:true }));
-      }catch{ key = 'fail'; }
-      note.hidden = !key;
-      if(key){ note.dataset.key = key; note.textContent = fileMessages[key][lang]; } else delete note.dataset.key;
     });
   });
 

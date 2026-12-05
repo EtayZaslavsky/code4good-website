@@ -46,7 +46,7 @@ def make_sample(answers):
          'track': rng.choice(['CS-Entrepreneurship', 'CS-Cognition', 'CS-Single']),
          'year': rng.choice(['1', '2', '3', '4']),
          'extra_skills': rng.choice(['', text()]),
-         'task_preferences': text(), 'motivation': text(), 'one_liner': text()[:200].replace('\n', ' '),
+         'task_preferences': text(), 'motivation': text(), 'one_liner': text()[:200].replace('\n', ' '), 'ai_chat_text': text()[:5000],
          'links': rng.choice(['https://www.linkedin.com/in/test', 'https://drive.google.com/file/d/abc/view']),
          'anything_else': rng.choice(['', text()])}
     s.update(answers)
@@ -160,7 +160,7 @@ with sync_playwright() as p:
     print('[2] required fields')
     page = new_page({'width': 375, 'height': 800}); f = page.locator('#form-student')
     base = make_sample(combos[0])
-    required = ['name', 'phone', 'email', 'track', 'year', 'task_preferences', 'motivation', 'one_liner', 'links', 'industry_roles']
+    required = ['name', 'phone', 'email', 'track', 'year', 'task_preferences', 'motivation', 'one_liner', 'links', 'industry_roles', 'ai_chat_text']
     def blocked(s, label):
         # start from an empty form: drop the draft the previous attempt left (also the one saved on unload)
         page.evaluate("localStorage.clear(); addEventListener('pagehide', () => localStorage.clear())")
@@ -246,7 +246,9 @@ with sync_playwright() as p:
           'technical-lead questions should not appear in the member form')
     check(member_names.count('anything_else') == 1 and member_names[-1] == 'anything_else',
           'member closing question is missing, duplicated, or not last')
-    shared_fields = member_fields[:-1]
+    shared_fields = [fd for fd in member_fields[:-1] if fd['name'] != 'task_preferences']  # not asked of team leads
+    check('task_preferences' in member_names and 'task_preferences' not in [fd['name'] for fd in lead_fields],
+          'task preferences should be asked of students only')
     check(lead_fields[:len(shared_fields)] == shared_fields, 'team lead shared fields differ from student fields')
     extra_fields = lead_fields[len(shared_fields):]
     check([field['name'] for field in extra_fields] == ['tech_lead_why', 'experience', 'anything_else'],
@@ -273,9 +275,10 @@ with sync_playwright() as p:
         f = page.locator(f'#{fid}')
         if fid == 'form-teamlead':
             data = make_sample(dict(industry_exp='no', side_project='yes', leadership_exp='yes'))
+            data.pop('task_preferences')
             data.update(name='<b>בדיקה</b>', tech_lead_why='התאמה להובלה טכנולוגית', experience='הובלת צוות',
-                        cv_link='https://drive.google.com/file/d/cv/view', ai_chat_url='https://claude.ai/share/abc',
-                        ai_chat_text='User: build me a bot\nAI: sure')
+                        cv_link='https://drive.google.com/file/d/cv/view',
+                        ai_chat_text='I plan with Claude Code and review every diff')
             repos = [('https://github.com/x/one', 'בוט לטלגרם'), ('https://github.com/x/two', 'Data pipeline')]
             fill(f, data)
             for n, (url, desc) in enumerate(repos, 1):
