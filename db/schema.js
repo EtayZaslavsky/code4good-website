@@ -4,7 +4,7 @@
 import { sql } from 'drizzle-orm';
 import { pgTable, pgEnum, bigint, varchar, text, boolean, smallint, timestamp, jsonb, index, check } from 'drizzle-orm/pg-core';
 
-export const studentTrack = pgEnum('student_track', ['CS-Entrepreneurship', 'CS-Cognition', 'CS-Single']);
+export const studentTrack = pgEnum('student_track', ['CS-Entrepreneurship', 'CS-Cognition', 'CS-Single', 'CS-Masters']);
 export const mentorAvailability = pgEnum('mentor_availability', ['semester', 'pointintime']);
 
 // Columns every registration table has.
@@ -39,6 +39,7 @@ const applicationFields = ({ required = false } = {}) => {
     product_lead: boolean('product_lead'),
     product_lead_why: varchar('product_lead_why', { length: 3000 }),
     task_preferences: field(varchar('task_preferences', { length: 3000 })),
+    least_interested: varchar('least_interested', { length: 3000 }), // added December 2026; older rows are null
     motivation: field(varchar('motivation', { length: 3000 })),
     one_liner: field(varchar('one_liner', { length: 300 })),
     // LinkedIn link. Rows from before December 2026 may hold a CV link here instead.

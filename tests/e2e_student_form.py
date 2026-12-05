@@ -43,10 +43,10 @@ def make_sample(answers):
     s = {'name': rng.choice(['ישראל ישראלי', 'Dana Cohen', "O'Brien-לוי", 'מאיה']),
          'phone': rng.choice(['050-1234567', '+972501234567', '0541112222']),
          'email': rng.choice(['a@b.co', 'student@post.runi.ac.il', 'dana.cohen+c4g@gmail.com']),
-         'track': rng.choice(['CS-Entrepreneurship', 'CS-Cognition', 'CS-Single']),
+         'track': rng.choice(['CS-Entrepreneurship', 'CS-Cognition', 'CS-Single', 'CS-Masters']),
          'year': rng.choice(['1', '2', '3', '4']),
          'extra_skills': rng.choice(['', text()]),
-         'task_preferences': text(), 'motivation': text(), 'one_liner': text()[:200].replace('\n', ' '), 'ai_chat_text': text()[:5000],
+         'task_preferences': text(), 'least_interested': text(), 'motivation': text(), 'one_liner': text()[:200].replace('\n', ' '), 'ai_chat_text': text()[:5000],
          'links': rng.choice(['https://www.linkedin.com/in/test', 'https://drive.google.com/file/d/abc/view']),
          'anything_else': rng.choice(['', text()])}
     s.update(answers)
@@ -160,7 +160,7 @@ with sync_playwright() as p:
     print('[2] required fields')
     page = new_page({'width': 375, 'height': 800}); f = page.locator('#form-student')
     base = make_sample(combos[0])
-    required = ['name', 'phone', 'email', 'track', 'year', 'task_preferences', 'motivation', 'one_liner', 'links', 'industry_roles', 'ai_chat_text']
+    required = ['name', 'phone', 'email', 'track', 'year', 'task_preferences', 'least_interested', 'motivation', 'one_liner', 'links', 'industry_roles', 'ai_chat_text']
     def blocked(s, label):
         # start from an empty form: drop the draft the previous attempt left (also the one saved on unload)
         page.evaluate("localStorage.clear(); addEventListener('pagehide', () => localStorage.clear())")
