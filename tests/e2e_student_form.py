@@ -298,13 +298,17 @@ with sync_playwright() as p:
         if fid == 'form-teamlead':
             # solve the agent challenge in the terminal first; it is attached to the form
             term = page.locator('#termInput')
-            for c in ['challenge', 'submit 7c0b0e', 'submit fc4a7b', 'https://chatgpt.com/share/6790a1b2-c3d4',
-                      'Never change a test to make it pass; stop and report instead.']:
+            for c in ['challenge', 'submit 7c0b0e', 'submit fc4a7b', 'too short',
+                      'Make test files read-only for the agent and check its diff against its report.',
+                      'The expiry policy itself: dispensing medicine is a medical decision.',
+                      'https://chatgpt.com/share/6790a1b2-c3d4']:
                 term.fill(c); term.press('Enter'); page.wait_for_timeout(120)
             check('prompt injection' in page.locator('#termOut').inner_text(), 'decoy answer not flagged')
             # ask the (local stand-in) coordinator; the application then carries the session id
             term.fill('ask When did the family book?'); term.press('Enter'); page.wait_for_timeout(1500)
             check('Noa:' in page.locator('#termOut').inner_text(), 'coordinator did not answer')
+            out = page.locator('#termOut').inner_text()
+            check('1/3' in out and '2/3' in out and '3/3' in out and 'at least one full sentence' in out, 'challenge questions not asked in order')
             check(f.locator('.challenge-done').is_visible(), 'challenge badge not shown on the team lead form')
         submit_and_wait(page, f)
         check('ok' in f.locator('.form-status').get_attribute('class'), f'{fid} failed')
@@ -321,6 +325,8 @@ with sync_playwright() as p:
             asked = json.load(urllib.request.urlopen(BASE + '/__test/questions'))
             check(bool(asked) and last.get('coordinator_session') == asked[-1]['session_id'],
                   f'{fid}: coordinator session not linked: {last.get("coordinator_session")!r}')
+            check(last.get('challenge_rule', '').startswith('Make test files read-only') and last.get('challenge_human', '').startswith('The expiry policy'),
+                  f'{fid}: challenge answers not stored: {last.get("challenge_rule")!r} {last.get("challenge_human")!r}')
             check(last.get('challenge_solved') is True and last.get('challenge_share_url') == 'https://chatgpt.com/share/6790a1b2-c3d4',
                   f'{fid}: challenge not stored: {last.get("challenge_solved")!r} {last.get("challenge_share_url")!r}')
         else:

@@ -30,7 +30,7 @@ const student = (o = {}) => ({
   task_preferences: 'פיתוח', least_interested: 'Only writing docs', motivation: 'impact', one_liner: 'curious', ai_chat_text: 'I plan with Claude Code, then review every diff.', links: 'https://www.linkedin.com/in/x', ...o,
 });
 // A correct challenge submission (the answer to the agent-log challenge in index.html).
-const CH = { challenge_answer: 'FC4A7B', challenge_share_url: 'https://claude.ai/share/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b', challenge_rule: 'Never edit tests to make them pass; if a test looks wrong, stop and ask.' };
+const CH = { challenge_answer: 'FC4A7B', challenge_share_url: 'https://claude.ai/share/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b', challenge_rule: 'Block edits under tests/ and have a second agent compare the diff with the report.', challenge_human: 'Deciding whether expired medicine may be dispensed; that is a medical policy call.' };
 const forms = {
   student: student(),
   teamlead: { ...student({ task_preferences: undefined }), tech_lead_why: 'הובלתי צוותים טכנולוגיים', experience: 'led a team' },
@@ -132,6 +132,7 @@ const invalid = {
   'challenge: wrong answer': student({ ...CH, challenge_answer: '7c0b0e' }),
   'challenge: answer without share link': student({ ...CH, challenge_share_url: '' }),
   'challenge: answer without rule': student({ ...CH, challenge_rule: '' }),
+  'challenge: answer without the human part': student({ ...CH, challenge_human: '' }),
   'challenge: share link without answer': student({ ...CH, challenge_answer: '' }),
   'challenge: share link not from an AI provider': student({ ...CH, challenge_share_url: 'https://pastebin.com/abc' }),
   'challenge: look-alike share link': student({ ...CH, challenge_share_url: 'https://claude.ai.evil.com/share/abc' }),
@@ -199,7 +200,7 @@ test('challenge: a correct answer is stored as solved, with the share link and t
   assert.equal((await call('teamlead', { ...forms.teamlead, ...CH, challenge_share_url: 'https://chatgpt.com/share/6790a1b2-c3d4' })).status, 201);
   const [st] = await rows('student'); const [lead] = await rows('teamlead');
   assert.equal(st.challenge_solved, true); assert.equal(st.challenge_share_url, CH.challenge_share_url);
-  assert.equal(st.challenge_rule, CH.challenge_rule); assert(!('challenge_answer' in st), 'the answer itself is not stored');
+  assert.equal(st.challenge_rule, CH.challenge_rule); assert.equal(st.challenge_human, CH.challenge_human); assert(!('challenge_answer' in st), 'the answer itself is not stored');
   assert.equal(lead.challenge_solved, true);
 });
 for (const url of ['https://gemini.google.com/share/abc123', 'https://g.co/gemini/share/abc', 'https://grok.com/share/bGVnYWN5_abc',

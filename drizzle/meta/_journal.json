@@ -64,6 +64,13 @@
       "when": 1796494260509,
       "tag": "0008_careful_terrax",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796514192499,
+      "tag": "0009_challenge_human",
+      "breakpoints": true
     }
   ]
 }

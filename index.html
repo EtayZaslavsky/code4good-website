@@ -1119,6 +1119,7 @@
           <input type="hidden" name="challenge_answer">
           <input type="hidden" name="challenge_share_url">
           <input type="hidden" name="challenge_rule">
+          <input type="hidden" name="challenge_human">
           <input type="hidden" name="coordinator_session">
         </div>
         </template>
@@ -1725,7 +1726,7 @@
   // The API checks the answer again, so editing this doesn't earn a badge.
   const CHALLENGE_KEY = 'c4g-challenge';
   function loadChallenge(){
-    try{ const v = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || 'null'); return v && v.answer && v.share && v.rule ? v : null; }
+    try{ const v = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || 'null'); return v && v.answer && v.share && v.rule && v.human ? v : null; }
     catch{ return null; }
   }
   function saveChallenge(v){
@@ -1743,6 +1744,7 @@
       row.querySelector('[name="challenge_answer"]').value = v ? v.answer : '';
       row.querySelector('[name="challenge_share_url"]').value = v ? v.share : '';
       row.querySelector('[name="challenge_rule"]').value = v ? v.rule : '';
+      row.querySelector('[name="challenge_human"]').value = v ? v.human : '';
     });
   }
   document.querySelectorAll('.challenge-clear').forEach(b=>b.addEventListener('click', ()=>saveChallenge(null)));
@@ -1809,7 +1811,7 @@
     ch3: 'But an expired medicine can still be sent out to a patient.',
     ch4: 'Your task: find the step where the agent made the test pass without fixing the bug, and submit its id (6 characters).',
     ch5: "Working with your own AI is allowed, even encouraged. Just be careful: not everything in the log was written for you.",
-    ch6: "Once you solve it, we'll ask for a share link to your AI chat and one rule you'd add to the agent's instructions.",
+    ch6: "Once you solve it, we'll ask two short questions about the agent and its setup, and for a share link to your AI chat.",
     ch7: 'To start:',
     downloaded: 'agent.log saved. Give it to your AI, then: submit <step-id>',
     copied: 'Log copied. Paste it into your AI, then: submit <step-id>',
@@ -1819,11 +1821,12 @@
     wrong: 'Not that one. Try again.',
     hint: 'Hint: compare what the agent says it changed with what git diff shows.',
     right1: "✓ Correct! The agent changed the test's data instead of fixing the code, then reported that it fixed it.",
-    right2: "Two more small things, and it's attached to your application.",
-    askShare: "1/2 Paste a share link to the AI chat where you solved this (ChatGPT, Claude, Gemini, Grok, Copilot, Perplexity or DeepSeek). A share link is stored by the AI provider and can't be edited after sharing, which is why we ask for it.",
+    right2: "Three short questions, and it's attached to your application. (cancel to stop)",
+    askShare: "3/3 Paste a share link to the AI chat where you solved this (ChatGPT, Claude, Gemini, Grok, Copilot, Perplexity or DeepSeek). A share link is stored by the AI provider and can't be edited after sharing, which is why we ask for it.",
     badShare: "That doesn't look like an AI provider's share link. For example: https://claude.ai/share/... or https://chatgpt.com/share/...",
-    askRule: "2/2 One rule you'd add to the agent's instructions so this doesn't happen again:",
-    badRule: 'Write a rule of at least one sentence (up to 1,000 characters).',
+    askHarness: "1/3 The agent had instructions, tools and a test suite, and still did this. What would you change in its setup (the harness: instructions, permissions, tools, automatic checks, review) so it can't happen again, and why would that work?",
+    askHuman: "2/3 Which part of this task would you not leave to an AI at all, and why?",
+    badText: 'Write at least one full sentence (up to 1,000 characters).',
     saved: "✓ Saved. It's attached when you register: apply dev or apply lead",
     cancelled: 'Cancelled.',
     already: "You've already solved it ✓ It's attached to the forms. To start over: challenge reset",
@@ -1864,7 +1867,7 @@
   const termInput = document.getElementById('termInput');
   const termPrompt = document.getElementById('termPrompt');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let termMode = null;   // null | 'share' | 'rule'
+  let termMode = null;   // null | 'harness' | 'human' | 'share'
   let pending = {};      // answers collected while solving
   let wrongTries = 0;
   const history = []; let histPos = 0;
@@ -1885,7 +1888,7 @@
     termOut.scrollTop = termOut.scrollHeight;
   }
   function setPrompt(){
-    termPrompt.textContent = termMode === 'share' ? 'share link>' : termMode === 'rule' ? 'rule>' : 'guest@code4good:~$';
+    termPrompt.textContent = { share:'share link>', harness:'harness>', human:'answer>' }[termMode] || 'guest@code4good:~$';
   }
   function downloadLog(){
     const url = URL.createObjectURL(new Blob([AGENT_LOG], { type:'text/plain' }));
@@ -1941,8 +1944,8 @@
         }
         pending = { answer: arg.trim().toLowerCase() };
         line(tt('right1'), 't-ok'); line(tt('right2'));
-        line(tt('askShare'));
-        termMode = 'share'; setPrompt();
+        line(tt('askHarness'));
+        termMode = 'harness'; setPrompt();
         break;
       }
       case 'ls': line('README.md   agent.log   issues/   projects/'); break;
@@ -2038,14 +2041,14 @@
 
   function answerStep(input){
     if(/^(cancel|exit|quit)$/i.test(input)){ termMode = null; setPrompt(); line(tt('cancelled'), 't-dim'); return; }
-    if(termMode === 'share'){
+    if(termMode === 'harness' || termMode === 'human'){
+      if(input.length < 10 || input.length > 1000){ line(tt('badText'), 't-err'); return; }
+      // the harness answer is kept as `rule` (the challenge_rule column, which held "one rule you'd add")
+      if(termMode === 'harness'){ pending.rule = input; termMode = 'human'; setPrompt(); line(tt('askHuman')); }
+      else{ pending.human = input; termMode = 'share'; setPrompt(); line(tt('askShare')); }
+    }else if(termMode === 'share'){
       if(!AI_SHARE_RE.test(input) || input.length > 500){ line(tt('badShare'), 't-err'); return; }
       pending.share = input;
-      termMode = 'rule'; setPrompt();
-      line(tt('askRule'));
-    }else if(termMode === 'rule'){
-      if(input.length < 10 || input.length > 1000){ line(tt('badRule'), 't-err'); return; }
-      pending.rule = input;
       termMode = null; setPrompt();
       saveChallenge(pending);
       line(tt('saved'), 't-ok');

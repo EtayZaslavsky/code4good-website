@@ -55,10 +55,12 @@ const applicationFields = ({ required = false } = {}) => {
     ai_chat_text: varchar('ai_chat_text', { length: 20000 }),
     anything_else: varchar('anything_else', { length: 3000 }),
     // The AI-agent challenge from the site's terminal: solved (answer checked by the API), the
-    // provider-hosted share link of the AI session, and the rule they'd add to the agent's instructions.
+    // provider-hosted share link of the AI session, what they'd change in the agent's setup (harness;
+    // until December 2026 this column held "one rule you'd add"), and which part they'd keep from AI.
     challenge_solved: boolean('challenge_solved'),
     challenge_share_url: varchar('challenge_share_url', { length: 500 }),
     challenge_rule: varchar('challenge_rule', { length: 1000 }),
+    challenge_human: varchar('challenge_human', { length: 1000 }),
     // Their "ask the coordinator" session id: join to coordinator_questions.session_id to read their questions.
     coordinator_session: varchar('coordinator_session', { length: 36 }),
   };
