@@ -1,119 +1,9 @@
 {
-  "id": "06befacf-2785-4f9a-8a1a-b88e8f20bb9f",
-  "prevId": "852dd5ac-daac-4056-9edc-b8d0c363a9d7",
+  "id": "852dd5ac-daac-4056-9edc-b8d0c363a9d7",
+  "prevId": "8eeb3547-44ce-48ae-b965-58ea9fb28605",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.coordinator_questions": {
-      "name": "coordinator_questions",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "coordinator_questions_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "9223372036854775807",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "session_id": {
-          "name": "session_id",
-          "type": "varchar(36)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "question": {
-          "name": "question",
-          "type": "varchar(500)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "answer": {
-          "name": "answer",
-          "type": "varchar(4000)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "model": {
-          "name": "model",
-          "type": "varchar(60)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "ip_hash": {
-          "name": "ip_hash",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "coordinator_questions_session_idx": {
-          "name": "coordinator_questions_session_idx",
-          "columns": [
-            {
-              "expression": "session_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "coordinator_questions_ip_idx": {
-          "name": "coordinator_questions_ip_idx",
-          "columns": [
-            {
-              "expression": "ip_hash",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.mentor_registrations": {
       "name": "mentor_registrations",
       "schema": "",
@@ -550,12 +440,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "coordinator_session": {
-          "name": "coordinator_session",
-          "type": "varchar(36)",
-          "primaryKey": false,
-          "notNull": false
-        },
         "tech_lead": {
           "name": "tech_lead",
           "type": "boolean",
@@ -879,12 +763,6 @@
         "challenge_rule": {
           "name": "challenge_rule",
           "type": "varchar(1000)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "coordinator_session": {
-          "name": "coordinator_session",
-          "type": "varchar(36)",
           "primaryKey": false,
           "notNull": false
         },

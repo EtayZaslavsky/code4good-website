@@ -1,5 +1,5 @@
 {
-  "id": "852dd5ac-daac-4056-9edc-b8d0c363a9d7",
+  "id": "8eeb3547-44ce-48ae-b965-58ea9fb28605",
   "prevId": "43d0e552-130a-4684-9c99-fb75567ab441",
   "version": "7",
   "dialect": "postgresql",
@@ -66,18 +66,6 @@
         "links": {
           "name": "links",
           "type": "varchar(500)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "projects": {
-          "name": "projects",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "teach_class": {
-          "name": "teach_class",
-          "type": "boolean",
           "primaryKey": false,
           "notNull": false
         },
@@ -374,6 +362,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "least_interested": {
+          "name": "least_interested",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "motivation": {
           "name": "motivation",
           "type": "varchar(3000)",
@@ -419,24 +413,6 @@
         "anything_else": {
           "name": "anything_else",
           "type": "varchar(3000)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "challenge_solved": {
-          "name": "challenge_solved",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "challenge_share_url": {
-          "name": "challenge_share_url",
-          "type": "varchar(500)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "challenge_rule": {
-          "name": "challenge_rule",
-          "type": "varchar(1000)",
           "primaryKey": false,
           "notNull": false
         },
@@ -543,10 +519,6 @@
         "ai_chat_url_http": {
           "name": "ai_chat_url_http",
           "value": "\"student_registrations\".\"ai_chat_url\" ~* '^https?://'"
-        },
-        "challenge_share_url_https": {
-          "name": "challenge_share_url_https",
-          "value": "\"student_registrations\".\"challenge_share_url\" ~* '^https://'"
         }
       },
       "isRLSEnabled": false
@@ -700,6 +672,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "least_interested": {
+          "name": "least_interested",
+          "type": "varchar(3000)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "motivation": {
           "name": "motivation",
           "type": "varchar(3000)",
@@ -745,24 +723,6 @@
         "anything_else": {
           "name": "anything_else",
           "type": "varchar(3000)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "challenge_solved": {
-          "name": "challenge_solved",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "challenge_share_url": {
-          "name": "challenge_share_url",
-          "type": "varchar(500)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "challenge_rule": {
-          "name": "challenge_rule",
-          "type": "varchar(1000)",
           "primaryKey": false,
           "notNull": false
         },
@@ -872,10 +832,6 @@
         "ai_chat_url_http": {
           "name": "ai_chat_url_http",
           "value": "\"teamlead_registrations\".\"ai_chat_url\" ~* '^https?://'"
-        },
-        "challenge_share_url_https": {
-          "name": "challenge_share_url_https",
-          "value": "\"teamlead_registrations\".\"challenge_share_url\" ~* '^https://'"
         }
       },
       "isRLSEnabled": false
@@ -896,7 +852,8 @@
       "values": [
         "CS-Entrepreneurship",
         "CS-Cognition",
-        "CS-Single"
+        "CS-Single",
+        "CS-Masters"
       ]
     }
   },

@@ -1021,7 +1021,7 @@
         </div>
         <div class="form-row">
           <label class="i18n" data-he="מסלול" data-en="Track">מסלול</label>
-          <select name="track" required><option value="" class="i18n" data-he="בחרו מסלול" data-en="Select a track">בחרו מסלול</option><option value="CS-Entrepreneurship" class="i18n" data-he="מדמ&quot;ח-יזמות" data-en="CS & Entrepreneurship">מדמ"ח-יזמות</option><option value="CS-Cognition" class="i18n" data-he="מדמ&quot;ח-קוגניציה" data-en="CS & Cognition">מדמ"ח-קוגניציה</option><option value="CS-Single" class="i18n" data-he="מדמ&quot;ח חד-חוגי" data-en="CS (single major)">מדמ"ח חד-חוגי</option></select>
+          <select name="track" required><option value="" class="i18n" data-he="בחרו מסלול" data-en="Select a track">בחרו מסלול</option><option value="CS-Entrepreneurship" class="i18n" data-he="מדמ&quot;ח-יזמות" data-en="CS & Entrepreneurship">מדמ"ח-יזמות</option><option value="CS-Cognition" class="i18n" data-he="מדמ&quot;ח-קוגניציה" data-en="CS & Cognition">מדמ"ח-קוגניציה</option><option value="CS-Single" class="i18n" data-he="מדמ&quot;ח חד-חוגי" data-en="CS (single major)">מדמ"ח חד-חוגי</option><option value="CS-Masters" class="i18n" data-he="תואר שני במדמ&quot;ח" data-en="Master's in CS">תואר שני במדמ"ח</option></select>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="שנה" data-en="Year">שנה</label>
@@ -1047,38 +1047,6 @@
           <label class="i18n" data-he="ציין את הציון שקיבלת בכל אחד מהקורסים:" data-en="Enter your grade in each of these courses:">ציין את הציון שקיבלת בכל אחד מהקורסים:</label>
           <div class="grades"><label><span class="i18n" data-he="מבוא לתכנות" data-en="Intro to Programming">מבוא לתכנות</span><input type="number" name="grade_intro" min="0" max="100" required></label><label><span class="i18n" data-he="מבני נתונים" data-en="Data Structures">מבני נתונים</span><input type="number" name="grade_ds" min="0" max="100" required></label><label><span class="i18n" data-he="תכנות בשפת C" data-en="C Programming">תכנות בשפת C</span><input type="number" name="grade_c" min="0" max="100" required></label><label><span class="i18n" data-he="תכנות מתקדם" data-en="Advanced Programming">תכנות מתקדם</span><input type="number" name="grade_adv" min="0" max="100" required></label><label><span class="i18n" data-he="אלגוריתמים" data-en="Algorithms">אלגוריתמים</span><input type="number" name="grade_algo" min="0" max="100" required></label></div>
         </div>
-        <div class="form-row">
-          <label class="i18n" data-he="יש לך מידע נוסף שחשוב לנו לדעת על היכולת המקצועית שלך? (למשל: קורסים, פרויקטים, כישורים טכניים, יכולות למידה או עבודה בצוות)" data-en="Anything else we should know about your professional abilities? (e.g. courses, projects, technical skills, learning ability or teamwork)">יש לך מידע נוסף שחשוב לנו לדעת על היכולת המקצועית שלך? (למשל: קורסים, פרויקטים, כישורים טכניים, יכולות למידה או עבודה בצוות)</label>
-          <textarea name="extra_skills"></textarea>
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="האם יש לך ניסיון בהובלת אנשים או בניהול משימות? (לדוגמה: הובלת פרויקט, תפקיד בצבא, ריכוז פעילות או ניהול צוות קטן)" data-en="Do you have experience leading people or managing tasks? (e.g. leading a project, a military role, coordinating an activity or managing a small team)">האם יש לך ניסיון בהובלת אנשים או בניהול משימות? (לדוגמה: הובלת פרויקט, תפקיד בצבא, ריכוז פעילות או ניהול צוות קטן)</label>
-          <div class="choice"><label><input type="radio" name="leadership_exp" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="leadership_exp" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
-        </div>
-        <div class="form-row cond" data-when="leadership_exp=yes">
-          <label class="i18n" data-he="פרט." data-en="Please elaborate.">פרט.</label>
-          <textarea name="leadership_details" required></textarea>
-        </div>
-        <div class="form-row" data-not-for="teamlead">
-          <label class="i18n" data-he="איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?" data-en="What kind of tasks would you like to do as a volunteer? (e.g. development, research, product specification, team management or working with the NGO) Are there technologies or fields that especially interest you?">איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?</label>
-          <textarea name="task_preferences" required></textarea>
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="מה מניע אותך להצטרף לפרויקט, ומה היית רוצה להפיק מההתנדבות?" data-en="What motivates you to join, and what would you like to gain from volunteering?">מה מניע אותך להצטרף לפרויקט, ומה היית רוצה להפיק מההתנדבות?</label>
-          <textarea name="motivation" required></textarea>
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="תאר את עצמך במשפט." data-en="Describe yourself in one sentence.">תאר את עצמך במשפט.</label>
-          <input type="text" name="one_liner" required>
-        </div>
-        <div class="form-row req" data-require-one>
-          <label class="i18n" data-he="קישור ללינקדאין ו/או לקורות החיים" data-en="Link to your LinkedIn and/or CV">קישור ללינקדאין ו/או לקורות החיים</label>
-          <p class="row-hint i18n" data-he="צריך למלא לפחות אחד מהשניים." data-en="Fill in at least one of the two.">צריך למלא לפחות אחד מהשניים.</p>
-          <div class="sub-fields">
-            <label><span class="i18n" data-he="קישור ללינקדאין" data-en="LinkedIn link">קישור ללינקדאין</span><input type="url" name="links" dir="ltr" placeholder="https://www.linkedin.com/in/..."></label>
-            <label><span class="i18n" data-he="קישור לקורות החיים" data-en="Link to your CV">קישור לקורות החיים</span><input type="url" name="cv_link" dir="ltr" placeholder="https://"></label>
-          </div>
-        </div>
         <div class="form-row repos-row">
           <label class="i18n" data-he="פרויקטים שבנית" data-en="Projects you've built">פרויקטים שבנית</label>
           <p class="row-hint i18n" data-he="עד 3 פרויקטים: קישור ל-repository (למשל ב-GitHub) ותיאור קצר של הפרויקט ושל החלק שלך בו." data-en="Up to 3 projects: a link to the repository (e.g. on GitHub) and a short description of the project and your part in it.">עד 3 פרויקטים: קישור ל-repository (למשל ב-GitHub) ותיאור קצר של הפרויקט ושל החלק שלך בו.</p>
@@ -1100,6 +1068,42 @@
           <label class="i18n" data-he="איך את/ה משתמש/ת ב-AI בפיתוח? ספר/י בפירוט על משהו שפיתחת בעזרת AI." data-en="How do you use AI in development? Tell us in detail about something you built with AI.">איך את/ה משתמש/ת ב-AI בפיתוח? ספר/י בפירוט על משהו שפיתחת בעזרת AI.</label>
           <p class="row-hint i18n" data-he="באילו כלים, איך נתת לו הקשר ובדקת את מה שכתב, איפה הוא עזר ואיפה הוא טעה." data-en="Which tools, how you gave it context and checked its work, where it helped and where it got things wrong.">באילו כלים, איך נתת לו הקשר ובדקת את מה שכתב, איפה הוא עזר ואיפה הוא טעה.</p>
           <textarea name="ai_chat_text" maxlength="5000" dir="auto" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="יש לך מידע נוסף שחשוב לנו לדעת על היכולת המקצועית שלך? (למשל: קורסים, פרויקטים, כישורים טכניים, יכולות למידה או עבודה בצוות)" data-en="Anything else we should know about your professional abilities? (e.g. courses, projects, technical skills, learning ability or teamwork)">יש לך מידע נוסף שחשוב לנו לדעת על היכולת המקצועית שלך? (למשל: קורסים, פרויקטים, כישורים טכניים, יכולות למידה או עבודה בצוות)</label>
+          <textarea name="extra_skills"></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="האם יש לך ניסיון בהובלת אנשים או בניהול משימות? (לדוגמה: הובלת פרויקט, תפקיד בצבא, ריכוז פעילות או ניהול צוות קטן)" data-en="Do you have experience leading people or managing tasks? (e.g. leading a project, a military role, coordinating an activity or managing a small team)">האם יש לך ניסיון בהובלת אנשים או בניהול משימות? (לדוגמה: הובלת פרויקט, תפקיד בצבא, ריכוז פעילות או ניהול צוות קטן)</label>
+          <div class="choice"><label><input type="radio" name="leadership_exp" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="leadership_exp" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
+        </div>
+        <div class="form-row cond" data-when="leadership_exp=yes">
+          <label class="i18n" data-he="פרט." data-en="Please elaborate.">פרט.</label>
+          <textarea name="leadership_details" required></textarea>
+        </div>
+        <div class="form-row" data-not-for="teamlead">
+          <label class="i18n" data-he="מה הכי מעניין אותך לעשות במסגרת הפרויקט?" data-en="What would you most like to do in the project?">מה הכי מעניין אותך לעשות במסגרת הפרויקט?</label>
+          <textarea name="task_preferences" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="מה תתבאס/י לעשות במסגרת התוכנית?" data-en="What would you least like to do in the program?">מה תתבאס/י לעשות במסגרת התוכנית?</label>
+          <textarea name="least_interested" maxlength="3000" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="מה מניע אותך להצטרף לפרויקט, ומה היית רוצה להפיק מההתנדבות?" data-en="What motivates you to join, and what would you like to gain from volunteering?">מה מניע אותך להצטרף לפרויקט, ומה היית רוצה להפיק מההתנדבות?</label>
+          <textarea name="motivation" required></textarea>
+        </div>
+        <div class="form-row">
+          <label class="i18n" data-he="תאר את עצמך ב-10-15 מילים." data-en="Describe yourself in 10-15 words.">תאר את עצמך ב-10-15 מילים.</label>
+          <input type="text" name="one_liner" required>
+        </div>
+        <div class="form-row req" data-require-one>
+          <label class="i18n" data-he="קישור ללינקדאין ו/או לקורות החיים" data-en="Link to your LinkedIn and/or CV">קישור ללינקדאין ו/או לקורות החיים</label>
+          <p class="row-hint i18n" data-he="צריך למלא לפחות אחד מהשניים." data-en="Fill in at least one of the two.">צריך למלא לפחות אחד מהשניים.</p>
+          <div class="sub-fields">
+            <label><span class="i18n" data-he="קישור ללינקדאין" data-en="LinkedIn link">קישור ללינקדאין</span><input type="url" name="links" dir="ltr" placeholder="https://www.linkedin.com/in/..."></label>
+            <label><span class="i18n" data-he="קישור לקורות החיים" data-en="Link to your CV">קישור לקורות החיים</span><input type="url" name="cv_link" dir="ltr" placeholder="https://"></label>
+          </div>
         </div>
         <div class="form-row challenge-row">
           <label class="i18n" data-he="אתגר הסוכן" data-en="The agent challenge">אתגר הסוכן</label>

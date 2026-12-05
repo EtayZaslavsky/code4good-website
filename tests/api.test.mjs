@@ -27,7 +27,7 @@ const base = { name: 'דנה כהן', phone: '050-1234567', email: 'dana@post.ru
 const student = (o = {}) => ({
   ...base, track: 'CS-Single', year: '2', industry_exp: 'yes', industry_roles: 'Backend intern',
   leadership_exp: 'no',
-  task_preferences: 'פיתוח', motivation: 'impact', one_liner: 'curious', ai_chat_text: 'I plan with Claude Code, then review every diff.', links: 'https://www.linkedin.com/in/x', ...o,
+  task_preferences: 'פיתוח', least_interested: 'Only writing docs', motivation: 'impact', one_liner: 'curious', ai_chat_text: 'I plan with Claude Code, then review every diff.', links: 'https://www.linkedin.com/in/x', ...o,
 });
 // A correct challenge submission (the answer to the agent-log challenge in index.html).
 const CH = { challenge_answer: 'FC4A7B', challenge_share_url: 'https://claude.ai/share/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b', challenge_rule: 'Never edit tests to make them pass; if a test looks wrong, stop and ask.' };
@@ -221,6 +221,16 @@ for (const [what, data] of Object.entries({
 })) {
   test(`mentor rejected: ${what}`, async () => assert.equal((await call('mentor', { ...forms.mentor, ...data })).status, 400));
 }
+test('"least interested" is required and stored', async () => {
+  assert.equal((await call('student', student({ least_interested: '' }))).status, 400);
+  assert.equal((await call('teamlead', { ...forms.teamlead, least_interested: undefined })).status, 400);
+  assert.equal((await call('student', student())).status, 201);
+  assert.equal((await rows())[0].least_interested, 'Only writing docs');
+});
+test('the master\'s track is accepted', async () => {
+  assert.equal((await call('student', student({ track: 'CS-Masters' }))).status, 201);
+  assert.equal((await rows())[0].track, 'CS-Masters');
+});
 test('team lead form does not take task preferences', async () => assert.equal((await call('teamlead', { ...forms.teamlead, task_preferences: 'x' })).status, 400));
 test('unknown form rejected', async () => assert.equal((await call('admin', forms.ngo)).status, 400));
 test('non-string values rejected', async () => assert.equal((await call('ngo', { ...forms.ngo, need: { $gt: '' } })).status, 400));

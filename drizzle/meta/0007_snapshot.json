@@ -1,6 +1,6 @@
 {
-  "id": "6811410d-3aaf-472a-b810-58bd1205f194",
-  "prevId": "06befacf-2785-4f9a-8a1a-b88e8f20bb9f",
+  "id": "06befacf-2785-4f9a-8a1a-b88e8f20bb9f",
+  "prevId": "852dd5ac-daac-4056-9edc-b8d0c363a9d7",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -308,122 +308,6 @@
       "indexes": {
         "ngo_registrations_ip_idx": {
           "name": "ngo_registrations_ip_idx",
-          "columns": [
-            {
-              "expression": "ip_hash",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.site_feedback": {
-      "name": "site_feedback",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "site_feedback_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "9223372036854775807",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "message": {
-          "name": "message",
-          "type": "varchar(2000)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "contact": {
-          "name": "contact",
-          "type": "varchar(254)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "page": {
-          "name": "page",
-          "type": "varchar(300)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "lang": {
-          "name": "lang",
-          "type": "varchar(2)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "viewport": {
-          "name": "viewport",
-          "type": "varchar(20)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "user_agent": {
-          "name": "user_agent",
-          "type": "varchar(300)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "ip_hash": {
-          "name": "ip_hash",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "site_feedback_created_idx": {
-          "name": "site_feedback_created_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "site_feedback_ip_idx": {
-          "name": "site_feedback_ip_idx",
           "columns": [
             {
               "expression": "ip_hash",
