@@ -878,7 +878,7 @@
       <div class="join-card light reveal">
         <div class="join-icon">💡</div>
         <h3 class="i18n" data-he="אנשי ואנשות מקצוע" data-en="Industry Professionals">אנשי ואנשות מקצוע</h3>
-        <p class="i18n" data-he="ליווי צוות סטודנטים כמנטור אישי לאורך סמסטר, או ייעוץ נקודתי בעת הצורך, כל תרומה מהידע שלכם עושה הבדל." data-en="Mentor a student team personally for a semester, or provide point-in-time expert consulting; any contribution of your expertise makes a difference.">ליווי צוות סטודנטים כמנטור אישי לאורך סמסטר, או ייעוץ נקודתי בעת הצורך, כל תרומה מהידע שלכם עושה הבדל.</p>
+        <p class="i18n" data-he="מנטור/ית חונך/ת את ראש הצוות כשעתיים בשבוע, מסוף פברואר ועד סוף יוני: במהלך התוכנית וקצת לפניה. החניכה כוללת ניהול משימות וזיהוי צווארי בקבוק, סיוע בגיבוש כיוון לפתרון ובארכיטקטורה, והובלה לתוצר איכותי ומאובטח." data-en="Mentors coach the team lead about two hours a week, from late February to the end of June: during the program and a little before it. That means managing tasks and spotting bottlenecks, helping shape the solution and its architecture, and leading the team to a high-quality, secure product.">מנטור/ית חונך/ת את ראש הצוות כשעתיים בשבוע, מסוף פברואר ועד סוף יוני: במהלך התוכנית וקצת לפניה. החניכה כוללת ניהול משימות וזיהוי צווארי בקבוק, סיוע בגיבוש כיוון לפתרון ובארכיטקטורה, והובלה לתוצר איכותי ומאובטח.</p>
         <a href="#form-mentor" class="btn btn-dark"><span class="i18n" data-he="הציעו ליווי" data-en="Offer to Mentor">הציעו ליווי</span></a>
       </div>
     </div>
@@ -943,14 +943,6 @@
         <div class="form-row cond" data-when="leadership_exp=yes">
           <label class="i18n" data-he="פרט." data-en="Please elaborate.">פרט.</label>
           <textarea name="leadership_details" required></textarea>
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="האם תרצה/י לקחת על עצמך גם את ניהול המוצר בצוות? התפקיד דורש השקעת זמן נוספת." data-en="Would you like to take on product management for the team? The role requires additional time.">האם תרצה/י לקחת על עצמך גם את ניהול המוצר בצוות? התפקיד דורש השקעת זמן נוספת.</label>
-          <div class="choice"><label><input type="radio" name="product_lead" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="product_lead" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
-        </div>
-        <div class="form-row cond" data-when="product_lead=yes">
-          <label class="i18n" data-he="אם כן, למה לדעתך את/ה מתאים/ה לקחת אחריות על ניהול המוצר בצוות?" data-en="If yes, why are you the right person to take responsibility for product management on the team?">אם כן, למה לדעתך את/ה מתאים/ה לקחת אחריות על ניהול המוצר בצוות?</label>
-          <textarea name="product_lead_why" required></textarea>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?" data-en="What kind of tasks would you like to do as a volunteer? (e.g. development, research, product specification, team management or working with the NGO) Are there technologies or fields that especially interest you?">איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?</label>
@@ -1091,13 +1083,6 @@
         <div class="form-row">
           <label class="i18n" data-he="תחום התמחות" data-en="Area of expertise">תחום התמחות</label>
           <input type="text" name="expertise">
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="היקף מעורבות" data-en="Availability">היקף מעורבות</label>
-          <select name="availability">
-            <option value="semester" class="i18n" data-he="ליווי צוות לאורך סמסטר" data-en="Team mentor for a semester">ליווי צוות לאורך סמסטר</option>
-            <option value="pointintime" class="i18n" data-he="ייעוץ נקודתי" data-en="Point-in-time consulting">ייעוץ נקודתי</option>
-          </select>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="לינקדאין" data-en="LinkedIn">לינקדאין</label>
@@ -1425,6 +1410,50 @@
     });
   });
 
+  // ---------- drafts ----------
+  // Unsent answers are kept in this browser (localStorage), so leaving the page and coming back
+  // doesn't lose them. Cleared after a successful submit; drafts older than 30 days are dropped.
+  const DRAFT_DAYS = 30;
+  const draftKey = (form)=>'c4g-draft-' + form.id;
+  const draftFields = (form)=>[...form.elements].filter(el=>el.name && el.name !== 'botcheck' && !['hidden', 'file', 'submit', 'button'].includes(el.type));
+  function saveDraft(form){
+    const values = {};
+    for(const el of draftFields(form)){
+      if(el.type === 'radio' || el.type === 'checkbox'){ if(el.checked) values[el.name] = el.value; }
+      else if(el.value.trim()) values[el.name] = el.value;
+    }
+    try{
+      if(Object.keys(values).length) localStorage.setItem(draftKey(form), JSON.stringify({ at: Date.now(), values }));
+      else localStorage.removeItem(draftKey(form));
+    }catch{}
+  }
+  function clearDraft(form){ try{ localStorage.removeItem(draftKey(form)); }catch{} }
+  function restoreDraft(form){
+    let draft = null;
+    try{ draft = JSON.parse(localStorage.getItem(draftKey(form)) || 'null'); }catch{}
+    if(!draft || typeof draft.values !== 'object' || !draft.values) return;
+    if(!(Date.now() - draft.at < DRAFT_DAYS * 864e5)){ clearDraft(form); return; }
+    for(const el of draftFields(form)){
+      const v = draft.values[el.name];
+      if(typeof v !== 'string') continue;
+      if(el.type === 'radio' || el.type === 'checkbox') el.checked = el.value === v;
+      else el.value = v;
+    }
+    // Show the extra project rows that have answers.
+    form.querySelectorAll('.repo').forEach((r, i)=>{ if(i > 0 && [...r.querySelectorAll('input,textarea')].some(el=>el.value)) r.hidden = false; });
+    form.querySelectorAll('.add-repo').forEach(b=>{ b.hidden = !b.closest('.form-row').querySelector('.repo[hidden]'); });
+    if(form.querySelector('.form-row.cond')) updateConditions(form);
+    form.dispatchEvent(new Event('draft-restored'));
+  }
+  document.querySelectorAll('.reg-form').forEach(form=>{
+    restoreDraft(form);
+    let timer;
+    const later = ()=>{ clearTimeout(timer); timer = setTimeout(()=>saveDraft(form), 300); };
+    form.addEventListener('input', later);
+    form.addEventListener('change', later);
+    addEventListener('pagehide', ()=>{ clearTimeout(timer); saveDraft(form); });
+  });
+
   // ---------- registration forms ----------
   // Saves to our database through the serverless function in api/register.js.
   async function saveToDb(form, fd){
@@ -1489,6 +1518,7 @@
         }
         if(!db.ok && !emailed) throw new Error('all destinations failed');
         form.reset();
+        clearDraft(form);
         resetExtras(form);
         if(form.querySelector('.form-row.cond')) updateConditions(form);
         form.querySelectorAll('.form-row.invalid').forEach(row=>setRowError(row, null));

@@ -29,14 +29,13 @@ EN = ['Worked as a full-stack intern', 'Built a Discord bot in Python', 'Mixed �
 NASTY = ['<img src=x onerror="window.__xss=1">', '<script>window.__xss=1</script>', "'); DROP TABLE registrations;--", '=HYPERLINK("http://evil","x")', '+972-50-1234567', '-1', '@SUM(A1)', 'x' * 3000, '  leading spaces']
 def text(): return rng.choice(HE + EN + NASTY)
 
-CONDS = ['industry_exp', 'side_project', 'leadership_exp', 'product_lead']
+CONDS = ['industry_exp', 'side_project', 'leadership_exp']
 FOLLOW = {  # field -> condition that makes it visible
     'industry_roles': {'industry_exp': 'yes'},
     'side_project': {'industry_exp': 'no'},
     'project_details': {'industry_exp': 'no', 'side_project': 'yes'},
     'grade_intro': {'industry_exp': 'no', 'side_project': 'no'},
     'leadership_details': {'leadership_exp': 'yes'},
-    'product_lead_why': {'product_lead': 'yes'},
 }
 GRADES = ['grade_intro', 'grade_ds', 'grade_c', 'grade_adv', 'grade_algo']
 
@@ -57,7 +56,6 @@ def make_sample(answers):
         else:
             for g in GRADES: s[g] = str(rng.randint(55, 100))
     if answers['leadership_exp'] == 'yes': s['leadership_details'] = text()
-    if answers['product_lead'] == 'yes': s['product_lead_why'] = text()
     if answers['industry_exp'] == 'yes': s.pop('side_project')
     return s
 
@@ -114,9 +112,9 @@ with sync_playwright() as p:
 
     # ---- 1. every branch combination, Hebrew + English, phone + desktop, stored in Postgres ----
     combos = []
-    for ind, side, lead, product in itertools.product(['yes', 'no'], repeat=4):
+    for ind, side, lead in itertools.product(['yes', 'no'], repeat=3):
         if ind == 'yes' and side == 'no': continue  # side_project hidden when industry=yes
-        combos.append(dict(industry_exp=ind, side_project=side, leadership_exp=lead, product_lead=product))
+        combos.append(dict(industry_exp=ind, side_project=side, leadership_exp=lead))
     print(f'[1] {len(combos)} branch combinations x 2 viewports x 2 languages')
     payloads = []
     db_reset()
@@ -162,8 +160,10 @@ with sync_playwright() as p:
     print('[2] required fields')
     page = new_page({'width': 375, 'height': 800}); f = page.locator('#form-student')
     base = make_sample(combos[0])
-    required = ['name', 'phone', 'email', 'track', 'year', 'task_preferences', 'motivation', 'one_liner', 'links', 'industry_roles', 'product_lead']
+    required = ['name', 'phone', 'email', 'track', 'year', 'task_preferences', 'motivation', 'one_liner', 'links', 'industry_roles']
     def blocked(s, label):
+        # start from an empty form: drop the draft the previous attempt left (also the one saved on unload)
+        page.evaluate("localStorage.clear(); addEventListener('pagehide', () => localStorage.clear())")
         page.reload(); page.click('a[href="#form-student"]'); page.wait_for_timeout(200)
         page.api.clear(); page.w3f.clear(); n = len(db_rows())
         fill(f, s); f.locator('button[type=submit]').click(); page.wait_for_timeout(300)
@@ -171,10 +171,9 @@ with sync_playwright() as p:
     for fld in required + ['industry_exp']:
         s = dict(base)
         if fld == 'industry_exp': s = {k: v for k, v in s.items() if k not in ('industry_exp', 'industry_roles')}
-        elif fld == 'product_lead': s = {k: v for k, v in s.items() if k not in ('product_lead', 'product_lead_why')}
         else: s.pop(fld)
         blocked(s, f'missing {fld}')
-    s = make_sample(dict(industry_exp='no', side_project='no', leadership_exp='no', product_lead='no')); s['grade_ds'] = '120'
+    s = make_sample(dict(industry_exp='no', side_project='no', leadership_exp='no')); s['grade_ds'] = '120'
     blocked(s, 'grade 120')
     for bad in ['not a url', 'javascript:alert(1)']:
         s = make_sample(combos[0]); s['links'] = bad; blocked(s, f'link {bad}')
@@ -202,6 +201,27 @@ with sync_playwright() as p:
     check(not page.api and len(db_rows()) == n, 'honeypot submission stored')
     page.context.close()
 
+    # ---- 4b. drafts: unsent answers survive leaving the page, and are cleared after sending ----
+    print('[4b] drafts')
+    page = new_page({'width': 1280, 'height': 900}); f = page.locator('#form-student')
+    draft = make_sample(dict(industry_exp='no', side_project='yes', leadership_exp='yes'))
+    fill(f, draft); page.wait_for_timeout(400)
+    page.goto('about:blank'); page.goto(BASE + '/'); page.click('a[href="#form-student"]'); page.wait_for_timeout(300)
+    for k, v in draft.items():
+        el = f.locator(f'[name="{k}"]')
+        got = f.locator(f'[name="{k}"]:checked').get_attribute('value') if el.first.get_attribute('type') == 'radio' else el.input_value()
+        check(got == v, f'draft: {k} restored as {got!r}, expected {v!r}')
+    check(f.locator('[name=project_details]').is_visible() and f.locator('[name=leadership_details]').is_visible(),
+          'draft: conditional questions not shown after restore')
+    check(not f.locator('[name=industry_roles]').is_visible(), 'draft: hidden question shown after restore')
+    n = len(db_rows()); submit_and_wait(page, f)
+    check(len(db_rows()) == n + 1, 'draft: restored form did not submit')
+    page.reload(); page.click('a[href="#form-student"]'); page.wait_for_timeout(300)
+    check(f.locator('[name=name]').input_value() == '' and page.evaluate("localStorage.getItem('c4g-draft-form-student')") is None,
+          'draft: still there after a successful submit')
+    check(not page.errors, f'draft: console errors {page.errors}')
+    page.context.close()
+
     # ---- 5. the other forms are stored too ----
     print('[5] other forms')
     page = new_page({'width': 1280, 'height': 900})
@@ -220,8 +240,8 @@ with sync_playwright() as p:
     member_fields = member.evaluate(signature)
     lead_fields = lead.evaluate(signature)
     member_names = [field['name'] for field in member_fields]
-    check('product_lead' in member_names and 'product_lead_why' in member_names,
-          'restored product-lead questions are missing')
+    check('product_lead' not in member_names and 'product_lead_why' not in member_names,
+          'removed product-lead questions are still in the form')
     check('tech_lead' not in member_names and 'tech_lead_why' not in member_names,
           'technical-lead questions should not appear in the member form')
     check(member_names.count('anything_else') == 1 and member_names[-1] == 'anything_else',
@@ -234,27 +254,7 @@ with sync_playwright() as p:
     lead_names = [field['name'] for field in lead_fields]
     check(lead_names.count('anything_else') == 1 and lead_names[-1] == 'anything_else',
           'team lead closing question is missing, duplicated, or not last')
-    product_question = member.locator('[name="product_lead"]').first.evaluate(
-        "el => el.closest('.form-row').querySelector(':scope > label').textContent.trim()")
-    followup_question = member.locator('[name="product_lead_why"]').evaluate(
-        "el => el.closest('.form-row').querySelector(':scope > label').textContent.trim()")
-    check(product_question == 'האם תרצה/י לקחת על עצמך גם את ניהול המוצר בצוות? התפקיד דורש השקעת זמן נוספת.',
-          'product-lead question wording is incorrect')
-    check(followup_question == 'אם כן, למה לדעתך את/ה מתאים/ה לקחת אחריות על ניהול המוצר בצוות?',
-          'product-lead follow-up wording is incorrect')
-    followup = member.locator('[name="product_lead_why"]')
-    check(not followup.is_visible(), 'member product-lead follow-up is initially visible')
-    member.locator('input[name="product_lead"][value="no"]').check()
-    check(not followup.is_visible(), 'member product-lead follow-up appears after answering no')
-    member.locator('input[name="product_lead"][value="yes"]').check()
-    check(followup.is_visible(), 'member product-lead follow-up does not appear after answering yes')
     page.click('a[href="#form-teamlead"]'); page.wait_for_timeout(300)
-    lead_followup = lead.locator('[name="product_lead_why"]')
-    check(not lead_followup.is_visible(), 'team lead product-lead follow-up is initially visible')
-    lead.locator('input[name="product_lead"][value="no"]').check()
-    check(not lead_followup.is_visible(), 'team lead product-lead follow-up appears after answering no')
-    lead.locator('input[name="product_lead"][value="yes"]').check()
-    check(lead_followup.is_visible(), 'team lead product-lead follow-up does not appear after answering yes')
     technical_lead_question = lead.locator('[name="tech_lead_why"]')
     check(technical_lead_question.is_visible() and technical_lead_question.evaluate('el => el.required'),
           'standalone technical-lead question is not visible and required')
@@ -272,7 +272,7 @@ with sync_playwright() as p:
         page = new_page({'width': 1280, 'height': 900}); page.click(f'a[href="#{fid}"]'); page.wait_for_timeout(300)
         f = page.locator(f'#{fid}')
         if fid == 'form-teamlead':
-            data = make_sample(dict(industry_exp='no', side_project='yes', leadership_exp='yes', product_lead='yes'))
+            data = make_sample(dict(industry_exp='no', side_project='yes', leadership_exp='yes'))
             data.update(name='<b>בדיקה</b>', tech_lead_why='התאמה להובלה טכנולוגית', experience='הובלת צוות',
                         cv_link='https://drive.google.com/file/d/cv/view', ai_chat_url='https://claude.ai/share/abc',
                         ai_chat_text='User: build me a bot\nAI: sure')
