@@ -26,14 +26,14 @@ const total = async () => (await Promise.all(Object.keys(T).map(rows))).flat().l
 const base = { name: 'דנה כהן', phone: '050-1234567', email: 'dana@post.runi.ac.il' };
 const student = (o = {}) => ({
   ...base, track: 'CS-Single', year: '2', industry_exp: 'yes', industry_roles: 'Backend intern',
-  leadership_exp: 'no', product_lead: 'no',
-  task_preferences: 'פיתוח', motivation: 'impact', one_liner: 'curious', links: 'https://www.linkedin.com/in/x', ...o,
+  leadership_exp: 'no',
+  task_preferences: 'פיתוח', motivation: 'impact', one_liner: 'curious', ai_chat_text: 'I plan with Claude Code, then review every diff.', links: 'https://www.linkedin.com/in/x', ...o,
 });
 // A correct challenge submission (the answer to the agent-log challenge in index.html).
 const CH = { challenge_answer: 'FC4A7B', challenge_share_url: 'https://claude.ai/share/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b', challenge_rule: 'Never edit tests to make them pass; if a test looks wrong, stop and ask.' };
 const forms = {
   student: student(),
-  teamlead: { ...student(), tech_lead_why: 'הובלתי צוותים טכנולוגיים', experience: 'led a team' },
+  teamlead: { ...student({ task_preferences: undefined }), tech_lead_why: 'הובלתי צוותים טכנולוגיים', experience: 'led a team' },
   ngo: { org_name: 'עמותה', name: 'x', phone: '0501234567', need: 'אתגר' },
   mentor: { name: 'x', phone: '+972501234567', availability: 'semester', links: 'https://www.linkedin.com/in/m', expertise: 'Data pipelines' },
 };
@@ -44,12 +44,12 @@ test('valid submission for each form is stored', async () => {
   const [st] = await rows('student');
   assert.equal(st.name, 'דנה כהן'); assert.equal(st.industry_roles, 'Backend intern');
   assert.equal(st.year, 2); assert.equal(st.industry_exp, true); assert.equal(st.tech_lead, null);
-  assert.equal(st.product_lead, false);
+  assert.equal(st.product_lead, null); // the question was removed; the column keeps old answers
   assert.equal(st.side_project, null); assert.equal(st.track, 'CS-Single');
   const [lead] = await rows('teamlead');
   assert.equal(lead.year, 2); assert.equal(lead.industry_exp, true);
   assert.equal(lead.industry_roles, 'Backend intern'); assert.equal(lead.tech_lead, null);
-  assert.equal(lead.product_lead, false); assert.equal(lead.tech_lead_why, forms.teamlead.tech_lead_why);
+  assert.equal(lead.product_lead, null); assert.equal(lead.tech_lead_why, forms.teamlead.tech_lead_why);
   assert.equal(lead.links, 'https://www.linkedin.com/in/x');
   assert.equal(lead.program, null); assert.equal(lead.experience, 'led a team');
   assert.equal(lead.teamlead_links, null); assert.equal(lead.repos, null);
@@ -103,8 +103,9 @@ const invalid = {
   'repo description without link': student({ repo_2_desc: 'a bot' }),
   'repo link not http': student({ repo_1_url: 'github.com/x/y', repo_1_desc: 'a bot' }),
   'fourth repo': student({ repo_4_url: 'https://github.com/x/y', repo_4_desc: 'a bot' }),
-  'bad AI chat link': student({ ai_chat_url: 'data:text/html,x' }),
-  'AI chat too long': student({ ai_chat_text: 'x'.repeat(20001) }),
+  'removed AI chat link field': student({ ai_chat_url: 'https://claude.ai/share/abc' }),
+  'AI answer missing': student({ ai_chat_text: '' }),
+  'AI answer too long': student({ ai_chat_text: 'x'.repeat(5001) }),
   'removed team lead question on team lead form': student({ program: 'שנה ג' }),
   'bad email': student({ email: 'not-an-email' }),
   'missing phone': student({ phone: '' }),
@@ -116,7 +117,7 @@ const invalid = {
   'email with spaces': student({ email: 'dana cohen@runi.ac.il' }),
   'bad track': student({ track: 'Hacker' }),
   'bad year': student({ year: '7' }),
-  'bad yes/no': student({ product_lead: 'maybe' }),
+  'bad yes/no': student({ leadership_exp: 'maybe' }),
   'removed technical lead yes/no field': student({ tech_lead: 'no' }),
   'removed technical lead follow-up from student form': student({ tech_lead_why: 'answer' }),
   'missing conditional answer': student({ industry_roles: '' }),
@@ -125,7 +126,7 @@ const invalid = {
   'grades missing': student({ industry_exp: 'no', industry_roles: undefined, side_project: 'no' }),
   'grade too high': student({ industry_exp: 'no', industry_roles: undefined, side_project: 'no', grade_intro: '101', grade_ds: '90', grade_c: '90', grade_adv: '90', grade_algo: '90' }),
   'grade not a number': student({ industry_exp: 'no', industry_roles: undefined, side_project: 'no', grade_intro: 'A+', grade_ds: '90', grade_c: '90', grade_adv: '90', grade_algo: '90' }),
-  'product lead yes without why': student({ product_lead: 'yes' }),
+  'removed product-lead question': student({ product_lead: 'no' }),
   'too long': student({ motivation: 'x'.repeat(3001) }),
   'whitespace only': student({ motivation: '   ' }),
   'challenge: wrong answer': student({ ...CH, challenge_answer: '7c0b0e' }),
@@ -154,12 +155,12 @@ for (const [label, data] of Object.entries(invalid)) {
 for (const good of ['0501234567', '050-123-4567', '+972 50 123 4567', '(03) 123-4567', '03-1234567']) {
   test(`phone accepted: ${good}`, async () => assert.equal((await call('student', student({ phone: good }))).status, 201));
 }
-test('CV link instead of LinkedIn, projects and an AI chat are stored', async () => {
+test('CV link instead of LinkedIn, projects and the AI answer are stored', async () => {
   const data = student({
     links: '', cv_link: 'https://drive.google.com/file/d/cv/view',
     repo_1_url: 'https://github.com/x/one', repo_1_desc: 'בוט לטלגרם',
     repo_3_url: 'https://gitlab.com/x/three', repo_3_desc: 'Data pipeline',
-    ai_chat_url: 'https://claude.ai/share/abc', ai_chat_text: 'User: hi\nAI: '.concat('x'.repeat(19000)),
+    ai_chat_text: 'x'.repeat(5000),
   });
   assert.equal((await call('student', data)).status, 201);
   const [row] = await rows();
@@ -168,7 +169,7 @@ test('CV link instead of LinkedIn, projects and an AI chat are stored', async ()
     { url: 'https://github.com/x/one', description: 'בוט לטלגרם' },
     { url: 'https://gitlab.com/x/three', description: 'Data pipeline' },
   ]);
-  assert.equal(row.ai_chat_url, 'https://claude.ai/share/abc'); assert.equal(row.ai_chat_text.length, 19013);
+  assert.equal(row.ai_chat_url, null); assert.equal(row.ai_chat_text.length, 5000);
   const lead = { ...forms.teamlead, cv_link: 'https://example.com/cv.pdf', repo_1_url: 'https://github.com/x/one', repo_1_desc: 'bot' };
   assert.equal((await call('teamlead', lead)).status, 201);
   assert.deepEqual((await rows('teamlead'))[0].repos, [{ url: 'https://github.com/x/one', description: 'bot' }]);
@@ -220,6 +221,7 @@ for (const [what, data] of Object.entries({
 })) {
   test(`mentor rejected: ${what}`, async () => assert.equal((await call('mentor', { ...forms.mentor, ...data })).status, 400));
 }
+test('team lead form does not take task preferences', async () => assert.equal((await call('teamlead', { ...forms.teamlead, task_preferences: 'x' })).status, 400));
 test('unknown form rejected', async () => assert.equal((await call('admin', forms.ngo)).status, 400));
 test('non-string values rejected', async () => assert.equal((await call('ngo', { ...forms.ngo, need: { $gt: '' } })).status, 400));
 test('bad JSON rejected', async () => assert.equal((await call(null, null, { raw: '{oops' })).status, 400));

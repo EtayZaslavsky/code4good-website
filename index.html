@@ -395,17 +395,15 @@
   .form-row.repos-row.invalid .repo:not(.incomplete) :is(input,textarea){border-color:var(--border);background:var(--bg-soft);}
   .form-row .row-hint{color:var(--ink-faint);font-size:.8rem;margin:-2px 0 8px;}
   .form-row .sub-fields{display:grid;gap:12px;}
-  .form-row .sub-fields label,.form-row .file-btn{font-weight:500;font-size:.82rem;}
+  .form-row .sub-fields label{font-weight:500;font-size:.82rem;}
   .form-row .repo{display:grid;gap:8px;margin-bottom:12px;}
   .form-row .repo[hidden]{display:none;}
   .form-row .repo textarea{min-height:64px;}
-  .form-row .add-repo,.form-row .file-btn{
+  .form-row .add-repo{
     display:inline-flex;align-items:center;gap:6px;width:auto;margin-top:10px;cursor:pointer;
     color:var(--teal-600);font-weight:700;font-size:.85rem;
   }
   .form-row .add-repo[hidden]{display:none;}
-  .form-row .file-btn input{position:absolute;width:1px;height:1px;opacity:0;}
-  .form-row .file-btn:focus-within{outline:2px solid var(--teal-500);outline-offset:2px;border-radius:6px;}
   .form-row .field-err{color:#b91c1c;font-size:.8rem;font-weight:600;margin-top:6px;}
   .reg-form button[type="submit"]:disabled{opacity:.6;cursor:not-allowed;}
   .form-row .choice{display:flex;gap:22px;flex-wrap:wrap;}
@@ -466,8 +464,6 @@
     background:var(--teal-500);color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center;animation:pop .25s ease;}
   .proj-pick-count{margin-top:8px;font-size:.8rem;color:var(--teal-600);font-weight:600;min-height:1.2em;}
   @keyframes pop{from{transform:scale(0);}to{transform:scale(1);}}
-  .pcard .mentor-this{margin-top:14px;align-self:flex-start;font-size:.8rem;font-weight:700;color:var(--teal-600);}
-  .pcard .mentor-this:hover{text-decoration:underline;}
 
   /* ---------- MOTION ---------- */
   .timeline-item .timeline-line{transform:translateX(-50%) scaleY(0);transform-origin:top;transition:transform .9s ease .25s;}
@@ -770,7 +766,6 @@
         <a class="org" href="https://www.mandalathalev.org.il/" data-href-he="https://www.mandalathalev.org.il/" data-href-en="https://www.mandalathalev.org.il/en" target="_blank" rel="noopener noreferrer"><span class="i18n" data-he="עמותת מנדלת הלב" data-en="Mandalat HaLev Association">עמותת מנדלת הלב</span><span class="ext">↗</span></a>
         <p class="i18n" data-he="העלאת האפליקציה לכלל משתמשי העמותה, הוספת תכולות חדשות לאפליקציה, תיגבור הארכיטקטורה והפצת האפליקציה לאייפונים." data-en="Rolling the app out to all of the organization's users, adding new features, strengthening the architecture, and releasing the app for iPhone.">העלאת האפליקציה לכלל משתמשי העמותה, הוספת תכולות חדשות לאפליקציה, תיגבור הארכיטקטורה והפצת האפליקציה לאייפונים.</p>
         <div class="tags"><span>Mobile</span><span>React Native</span><span>Salesforce</span></div>
-        <button type="button" class="mentor-this" data-project="mandalat"><span class="i18n" data-he="אני רוצה ללוות את הפרויקט הזה" data-en="I want to mentor this project">אני רוצה ללוות את הפרויקט הזה</span> <span aria-hidden="true">←</span></button>
       </div>
 
       <div class="pcard reveal" data-cat="2027" data-project="hagal">
@@ -780,7 +775,6 @@
         <a class="org" href="https://hagalsheli.co.il/" data-href-he="https://hagalsheli.co.il/" data-href-en="https://hagalsheli.co.il/en/" target="_blank" rel="noopener noreferrer"><span class="i18n" data-he="עמותת הגל שלי" data-en="HaGal Sheli (My Wave)">עמותת הגל שלי</span><span class="ext">↗</span></a>
         <p class="i18n" data-he="שכבת אינטגרציה שמאחדת את מערכות הניהול של עמותה המשתמשת בגלישה ככלי חינוכי וטיפולי לבני נוער בסיכון, עם דשבורד ניהולי ודוחות שמציגים את הערך שהיא מייצרת." data-en="An integration layer that unifies the management systems of an organization using surfing as an educational and therapeutic tool for at-risk youth, with a management dashboard and reports that show the value it creates.">שכבת אינטגרציה שמאחדת את מערכות הניהול של עמותה המשתמשת בגלישה ככלי חינוכי וטיפולי לבני נוער בסיכון, עם דשבורד ניהולי ודוחות שמציגים את הערך שהיא מייצרת.</p>
         <div class="tags"><span>Data Integration</span><span>Dashboard</span></div>
-        <button type="button" class="mentor-this" data-project="hagal"><span class="i18n" data-he="אני רוצה ללוות את הפרויקט הזה" data-en="I want to mentor this project">אני רוצה ללוות את הפרויקט הזה</span> <span aria-hidden="true">←</span></button>
       </div>
 
       <div class="pcard reveal" data-cat="2027" data-project="benyehuda">
@@ -790,7 +784,6 @@
         <a class="org" href="https://benyehuda.org/" target="_blank" rel="noopener noreferrer"><span class="i18n" data-he="פרויקט בן יהודה" data-en="Project Ben-Yehuda">פרויקט בן יהודה</span><span class="ext">↗</span></a>
         <p class="i18n" data-he="כלי שמשווה את הטקסט שהוקלד לסריקת המקור באמצעות OCR התומך בעברית מנוקדת, מאתר טעויות כתיב, ניקוד ומבנה, ומסביר למתנדבים איך לתקן אותן." data-en="A tool that compares typed text with the original scan using OCR that supports vocalized Hebrew, finds spelling, vowel and layout errors, and explains to volunteers how to fix them.">כלי שמשווה את הטקסט שהוקלד לסריקת המקור באמצעות OCR התומך בעברית מנוקדת, מאתר טעויות כתיב, ניקוד ומבנה, ומסביר למתנדבים איך לתקן אותן.</p>
         <div class="tags"><span>OCR</span><span>LLM</span><span>Hebrew NLP</span></div>
-        <button type="button" class="mentor-this" data-project="benyehuda"><span class="i18n" data-he="אני רוצה ללוות את הפרויקט הזה" data-en="I want to mentor this project">אני רוצה ללוות את הפרויקט הזה</span> <span aria-hidden="true">←</span></button>
       </div>
 
       <div class="pcard reveal" data-cat="2027" data-project="newpath">
@@ -800,7 +793,6 @@
         <a class="org" href="https://www.thenewpath.org.il/" target="_blank" rel="noopener noreferrer"><span class="i18n" data-he="עמותת המסלול החדש" data-en="The New Path Association">עמותת המסלול החדש</span><span class="ext">↗</span></a>
         <p class="i18n" data-he="סביבת למידה (LMS) שמרכזת את חומרי הלימוד, מערכי השיעור והתוצרים של המדריכים והחניכים, עם צ׳אט AI שעונה על שאלות על בסיס חומרי העמותה." data-en="A learning management system that brings together the study materials, lesson plans and work of instructors and students, with an AI chat that answers questions based on the organization&#x27;s materials.">סביבת למידה (LMS) שמרכזת את חומרי הלימוד, מערכי השיעור והתוצרים של המדריכים והחניכים, עם צ׳אט AI שעונה על שאלות על בסיס חומרי העמותה.</p>
         <div class="tags"><span>LMS</span><span>AI Chat</span><span>Full-Stack</span></div>
-        <button type="button" class="mentor-this" data-project="newpath"><span class="i18n" data-he="אני רוצה ללוות את הפרויקט הזה" data-en="I want to mentor this project">אני רוצה ללוות את הפרויקט הזה</span> <span aria-hidden="true">←</span></button>
       </div>
 
       <div class="pcard reveal" data-cat="2027" data-project="seahome">
@@ -810,7 +802,6 @@
         <a class="org" href="https://www.sea-home.org/" data-href-he="https://www.sea-home.org/" data-href-en="https://www.sea-home.org/en" target="_blank" rel="noopener noreferrer"><span class="i18n" data-he="עמותת בית על הים" data-en="Bayit Al HaYam Association">עמותת בית על הים</span><span class="ext">↗</span></a>
         <p class="i18n" data-he="מערכת הרשמה עצמאית לפעילויות ים וגלישה מונגשות לאנשים עם מוגבלויות, שמתאימה כל הרשמה לצורכי ההנגשה ולמשאבי הצוות ומסתנכרנת ל-Monday, במקום תיאום ידני בטלפון ובוואטסאפ." data-en="A self-service registration system for accessible sea and surfing activities for people with disabilities. It matches each booking to accessibility needs and staff resources and syncs with Monday, replacing manual coordination by phone and WhatsApp.">מערכת הרשמה עצמאית לפעילויות ים וגלישה מונגשות לאנשים עם מוגבלויות, שמתאימה כל הרשמה לצורכי ההנגשה ולמשאבי הצוות ומסתנכרנת ל-Monday, במקום תיאום ידני בטלפון ובוואטסאפ.</p>
         <div class="tags"><span>Registration</span><span>Automation</span><span>Monday</span></div>
-        <button type="button" class="mentor-this" data-project="seahome"><span class="i18n" data-he="אני רוצה ללוות את הפרויקט הזה" data-en="I want to mentor this project">אני רוצה ללוות את הפרויקט הזה</span> <span aria-hidden="true">←</span></button>
       </div>
 
       <div class="pcard reveal" data-cat="2027" data-project="iolr">
@@ -820,7 +811,6 @@
         <a class="org" href="https://www.ocean.org.il/" data-href-he="https://www.ocean.org.il/" data-href-en="https://www.ocean.org.il/en/" target="_blank" rel="noopener noreferrer"><span class="i18n" data-he="בשיתוף חיא״ל: המכון לחקר הים והאגמים" data-en="With IOLR: Israel Oceanographic &amp; Limnological Research">בשיתוף חיא״ל: המכון לחקר הים והאגמים</span><span class="ext">↗</span></a>
         <p class="i18n" data-he="תוכנה שמנתחת הדמיות סונאר כדי לזהות פלומות של בועות גז העולות מקרקעית הים, לעקוב אחריהן לאורך הסקר ולאמוד את מיקום הנביעה בתלת-ממד." data-en="Software that analyzes sonar imaging to detect plumes of gas bubbles rising from the seabed, track them across a survey, and estimate the seep&#x27;s location in 3D.">תוכנה שמנתחת הדמיות סונאר כדי לזהות פלומות של בועות גז העולות מקרקעית הים, לעקוב אחריהן לאורך הסקר ולאמוד את מיקום הנביעה בתלת-ממד.</p>
         <div class="tags"><span>Signal Processing</span><span>Machine Learning</span><span>Python</span></div>
-        <button type="button" class="mentor-this" data-project="iolr"><span class="i18n" data-he="אני רוצה ללוות את הפרויקט הזה" data-en="I want to mentor this project">אני רוצה ללוות את הפרויקט הזה</span> <span aria-hidden="true">←</span></button>
       </div>
 
       <div class="pcard reveal" data-cat="2027" data-project="ruach">
@@ -830,7 +820,6 @@
         <a class="org" href="https://www.ruach-nashit.org.il/" target="_blank" rel="noopener noreferrer"><span class="i18n" data-he="עמותת רוח נשית" data-en="Ruach Nashit Association">עמותת רוח נשית</span><span class="ext">↗</span></a>
         <p class="i18n" data-he="מערכת תורים ומלאי לבוטיק שמלות הכלה של עמותה המסייעת לנשים נפגעות אלימות לבנות עצמאות כלכלית: תזכורות, תיעוד פגישות, השאלות, קבלות והודעות תודה לתורמות." data-en="An appointment and inventory system for the bridal boutique of an organization helping women who survived violence build financial independence: reminders, meeting records, loans, receipts and thank-you notes to donors.">מערכת תורים ומלאי לבוטיק שמלות הכלה של עמותה המסייעת לנשים נפגעות אלימות לבנות עצמאות כלכלית: תזכורות, תיעוד פגישות, השאלות, קבלות והודעות תודה לתורמות.</p>
         <div class="tags"><span>Scheduling</span><span>Inventory</span><span>Automation</span></div>
-        <button type="button" class="mentor-this" data-project="ruach"><span class="i18n" data-he="אני רוצה ללוות את הפרויקט הזה" data-en="I want to mentor this project">אני רוצה ללוות את הפרויקט הזה</span> <span aria-hidden="true">←</span></button>
       </div>
 
       <div class="pcard reveal" data-cat="2027" data-project="haverim">
@@ -840,7 +829,6 @@
         <a class="org" href="https://www.haverim.org.il/" target="_blank" rel="noopener noreferrer"><span class="i18n" data-he="עמותת חברים לרפואה" data-en="Haverim LeRefua Association">עמותת חברים לרפואה</span><span class="ext">↗</span></a>
         <p class="i18n" data-he="מערכת לתיעוד איסוף התרופות מנקודות התרומה ועד העברתן לטיפול, כדי שהעמותה תדע בכל רגע אילו תרופות יש במאגר ותוכל להעביר אותן למי שזקוק להן." data-en="A system that records medicine collection from donation points until it is passed on for handling, so the organization always knows which medicines it has and can get them to people who need them.">מערכת לתיעוד איסוף התרופות מנקודות התרומה ועד העברתן לטיפול, כדי שהעמותה תדע בכל רגע אילו תרופות יש במאגר ותוכל להעביר אותן למי שזקוק להן.</p>
         <div class="tags"><span>Full-Stack</span><span>Tracking</span></div>
-        <button type="button" class="mentor-this" data-project="haverim"><span class="i18n" data-he="אני רוצה ללוות את הפרויקט הזה" data-en="I want to mentor this project">אני רוצה ללוות את הפרויקט הזה</span> <span aria-hidden="true">←</span></button>
       </div>
 
       <!-- 2026 cycle -->
@@ -965,7 +953,7 @@
       <div class="join-card light reveal">
         <div class="join-icon">🧭</div>
         <h3 class="i18n" data-he="ראשי/ות צוות" data-en="Team Leads">ראשי/ות צוות</h3>
-        <p class="i18n" data-he="הובילו צוות פיתוח מול עמותה שותפה: נסיון בפיתוח וניהול, לצד ליווי והכשרה ייעודית לפני תחילת המחזור." data-en="Lead a development team working directly with a partner NGO: development and leadership experience, backed by dedicated training before the cycle starts.">הובילו צוות פיתוח מול עמותה שותפה: נסיון בפיתוח וניהול, לצד ליווי והכשרה ייעודית לפני תחילת המחזור.</p>
+        <p class="i18n" data-he="הובלת צוות של כ-4 סטודנטים שבונה פתרון לעמותה: הנהגת עבודת הצוות, הבאת תוצר איכותי, והסתכלות מוצרית וטכנולוגית כאחד. כ-6+ שעות בשבוע לאורך הסמסטר, ושלושה ימי הכשרה בפברואר לפני תחילת העבודה עם הצוותים." data-en="Lead a team of about 4 students building a solution for a nonprofit: run the team's work, deliver a high-quality product, and think about both product and technology. About 6+ hours a week through the semester, plus three training days in February before work with the teams begins.">הובלת צוות של כ-4 סטודנטים שבונה פתרון לעמותה: הנהגת עבודת הצוות, הבאת תוצר איכותי, והסתכלות מוצרית וטכנולוגית כאחד. כ-6+ שעות בשבוע לאורך הסמסטר, ושלושה ימי הכשרה בפברואר לפני תחילת העבודה עם הצוותים.</p>
         <a href="#form-teamlead" class="btn btn-dark"><span class="i18n" data-he="הרשמה כראש/ת צוות" data-en="Apply as Team Lead">הרשמה כראש/ת צוות</span></a>
       </div>
       <div class="join-card light reveal">
@@ -977,7 +965,7 @@
       <div class="join-card light reveal">
         <div class="join-icon">💡</div>
         <h3 class="i18n" data-he="אנשי ואנשות מקצוע" data-en="Industry Professionals">אנשי ואנשות מקצוע</h3>
-        <p class="i18n" data-he="בחרו את הפרויקטים שתרצו ללוות, ספרו לנו במה אתם הכי טובים, ואולי גם תעבירו שיעור לראשי הצוותים בהכשרה בפברואר." data-en="Pick the projects you'd like to mentor, tell us what you're best at, and maybe teach a class at the team lead training in February.">בחרו את הפרויקטים שתרצו ללוות, ספרו לנו במה אתם הכי טובים, ואולי גם תעבירו שיעור לראשי הצוותים בהכשרה בפברואר.</p>
+        <p class="i18n" data-he="מנטור/ית חונך/ת את ראש הצוות כשעתיים בשבוע, מסוף פברואר ועד סוף יוני: במהלך התוכנית וקצת לפניה. החניכה כוללת ניהול משימות וזיהוי צווארי בקבוק, סיוע בגיבוש כיוון לפתרון ובארכיטקטורה, והובלה לתוצר איכותי ומאובטח." data-en="Mentors coach the team lead about two hours a week, from late February to the end of June: during the program and a little before it. That means managing tasks and spotting bottlenecks, helping shape the solution and its architecture, and leading the team to a high-quality, secure product.">מנטור/ית חונך/ת את ראש הצוות כשעתיים בשבוע, מסוף פברואר ועד סוף יוני: במהלך התוכנית וקצת לפניה. החניכה כוללת ניהול משימות וזיהוי צווארי בקבוק, סיוע בגיבוש כיוון לפתרון ובארכיטקטורה, והובלה לתוצר איכותי ומאובטח.</p>
         <a href="#form-mentor" class="btn btn-dark"><span class="i18n" data-he="בחרו פרויקט ללוות" data-en="Pick a Project to Mentor">בחרו פרויקט ללוות</span></a>
       </div>
     </div>
@@ -1043,15 +1031,7 @@
           <label class="i18n" data-he="פרט." data-en="Please elaborate.">פרט.</label>
           <textarea name="leadership_details" required></textarea>
         </div>
-        <div class="form-row">
-          <label class="i18n" data-he="האם תרצה/י לקחת על עצמך גם את ניהול המוצר בצוות? התפקיד דורש השקעת זמן נוספת." data-en="Would you like to take on product management for the team? The role requires additional time.">האם תרצה/י לקחת על עצמך גם את ניהול המוצר בצוות? התפקיד דורש השקעת זמן נוספת.</label>
-          <div class="choice"><label><input type="radio" name="product_lead" value="yes" required> <span class="i18n" data-he="כן" data-en="Yes">כן</span></label><label><input type="radio" name="product_lead" value="no"> <span class="i18n" data-he="לא" data-en="No">לא</span></label></div>
-        </div>
-        <div class="form-row cond" data-when="product_lead=yes">
-          <label class="i18n" data-he="אם כן, למה לדעתך את/ה מתאים/ה לקחת אחריות על ניהול המוצר בצוות?" data-en="If yes, why are you the right person to take responsibility for product management on the team?">אם כן, למה לדעתך את/ה מתאים/ה לקחת אחריות על ניהול המוצר בצוות?</label>
-          <textarea name="product_lead_why" required></textarea>
-        </div>
-        <div class="form-row">
+        <div class="form-row" data-not-for="teamlead">
           <label class="i18n" data-he="איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?" data-en="What kind of tasks would you like to do as a volunteer? (e.g. development, research, product specification, team management or working with the NGO) Are there technologies or fields that especially interest you?">איזה סוג משימות היית רוצה לבצע במסגרת ההתנדבות? (למשל: פיתוח, מחקר, אפיון, ניהול צוות או עבודה מול העמותה) האם יש טכנולוגיות או תחומים שמעניינים אותך במיוחד?</label>
           <textarea name="task_preferences" required></textarea>
         </div>
@@ -1089,14 +1069,9 @@
           <button type="button" class="add-repo"><span class="i18n" data-he="+ הוספת פרויקט" data-en="+ Add a project">+ הוספת פרויקט</span></button>
         </div>
         <div class="form-row">
-          <label class="i18n" data-he="שיחה עם כלי פיתוח מבוסס AI שאת/ה הכי גאה בה" data-en="A chat with an AI development tool you're most proud of">שיחה עם כלי פיתוח מבוסס AI שאת/ה הכי גאה בה</label>
-          <p class="row-hint i18n" data-he="שתפו קישור לשיחה (למשל מ-Claude, ChatGPT או Cursor), הדביקו אותה, או טענו אותה מקובץ." data-en="Share a link to the chat (e.g. from Claude, ChatGPT or Cursor), paste it, or load it from a file.">שתפו קישור לשיחה (למשל מ-Claude, ChatGPT או Cursor), הדביקו אותה, או טענו אותה מקובץ.</p>
-          <div class="sub-fields">
-            <label><span class="i18n" data-he="קישור לשיחה" data-en="Chat link">קישור לשיחה</span><input type="url" name="ai_chat_url" dir="ltr" placeholder="https://"></label>
-            <label><span class="i18n" data-he="או השיחה עצמה" data-en="Or the chat itself">או השיחה עצמה</span><textarea name="ai_chat_text" maxlength="20000" dir="auto"></textarea></label>
-          </div>
-          <label class="file-btn"><input type="file" accept=".txt,.md,.markdown,.json,.html,.htm,text/*"><span class="i18n" data-he="טעינת השיחה מקובץ" data-en="Load the chat from a file">טעינת השיחה מקובץ</span></label>
-          <p class="row-hint file-note" hidden></p>
+          <label class="i18n" data-he="איך את/ה משתמש/ת ב-AI בפיתוח? ספר/י בפירוט על משהו שפיתחת בעזרת AI." data-en="How do you use AI in development? Tell us in detail about something you built with AI.">איך את/ה משתמש/ת ב-AI בפיתוח? ספר/י בפירוט על משהו שפיתחת בעזרת AI.</label>
+          <p class="row-hint i18n" data-he="באילו כלים, איך נתת לו הקשר ובדקת את מה שכתב, איפה הוא עזר ואיפה הוא טעה." data-en="Which tools, how you gave it context and checked its work, where it helped and where it got things wrong.">באילו כלים, איך נתת לו הקשר ובדקת את מה שכתב, איפה הוא עזר ואיפה הוא טעה.</p>
+          <textarea name="ai_chat_text" maxlength="5000" dir="auto" required></textarea>
         </div>
         <div class="form-row challenge-row">
           <label class="i18n" data-he="אתגר הסוכן" data-en="The agent challenge">אתגר הסוכן</label>
@@ -1216,14 +1191,7 @@
           <p class="row-hint i18n" data-he="אפשר לבחור כמה שרוצים." data-en="Pick as many as you like.">אפשר לבחור כמה שרוצים.</p>
           <div class="proj-pick" id="projPick"></div>
           <p class="proj-pick-count" aria-live="polite"></p>
-          <input type="hidden" name="projects">
-        </div>
-        <div class="form-row">
-          <label class="i18n" data-he="היקף מעורבות" data-en="Availability">היקף מעורבות</label>
-          <select name="availability">
-            <option value="semester" class="i18n" data-he="ליווי צוות לאורך סמסטר" data-en="Team mentor for a semester">ליווי צוות לאורך סמסטר</option>
-            <option value="pointintime" class="i18n" data-he="ייעוץ נקודתי" data-en="One-off consulting">ייעוץ נקודתי</option>
-          </select>
+          <input type="hidden" name="projects" data-draft>
         </div>
         <div class="form-row">
           <label class="i18n" data-he="תרצו להעביר שיעור לראשי הצוותים בהכשרה בפברואר?" data-en="Would you like to teach a class at the team lead training in February?">תרצו להעביר שיעור לראשי הצוותים בהכשרה בפברואר?</label>
@@ -1278,6 +1246,7 @@
   sharedFieldsTemplate.before(sharedFieldsTemplate.content.cloneNode(true));
   teamLeadFieldsPlaceholder.before(sharedFieldsTemplate.content.cloneNode(true));
   teamLeadFieldsPlaceholder.remove();
+  document.querySelectorAll('#form-teamlead [data-not-for~="teamlead"]').forEach(row=>row.remove());
 
   // ---------- form messages (Hebrew / English) ----------
   const formMessages = {
@@ -1296,10 +1265,6 @@
     invalid: { he:'הערך בשדה הזה לא תקין', en:'This value is not valid' },
     linkOrCv: { he:'צריך למלא קישור ללינקדאין או לקורות החיים', en:'Please add a LinkedIn or CV link' },
     repoPair: { he:'לכל פרויקט צריך גם קישור וגם תיאור', en:'Each project needs both a link and a description' },
-  };
-  const fileMessages = {
-    cut: { he:'השיחה ארוכה מ-20,000 תווים, אז נטענה רק תחילתה.', en:'The chat is longer than 20,000 characters, so only its beginning was loaded.' },
-    fail: { he:'לא הצלחנו לקרוא את הקובץ. נסו להדביק את השיחה במקום.', en:"We couldn't read that file. Try pasting the chat instead." },
   };
   // Mark required rows with * and explain it once at the top of each form.
   document.querySelectorAll('.reg-form .form-row').forEach(row=>{
@@ -1327,7 +1292,6 @@
     // Partner links go to the site's Hebrew or English version to match.
     document.querySelectorAll('a[data-href-he]').forEach(a=>{ a.href = lang === 'he' ? a.dataset.hrefHe : a.dataset.hrefEn; });
     document.querySelectorAll('.i18n-ph').forEach(el=>{ el.placeholder = lang === 'he' ? el.dataset.phHe : el.dataset.phEn; });
-    document.querySelectorAll('.file-note[data-key]').forEach(p=>{ p.textContent = fileMessages[p.dataset.key][lang]; });
     document.querySelectorAll('.field-err').forEach(p=>{ p.textContent = fieldMessages[p.dataset.key][lang]; });
     document.querySelectorAll('.form-status[data-key]').forEach(s=>{ s.textContent = formMessages[s.dataset.key][lang]; });
     updatePick();
@@ -1517,11 +1481,10 @@
     form.addEventListener('change', recheck);
   });
 
-  // ---------- projects (up to 3) and AI chat file ----------
+  // ---------- projects (up to 3) ----------
   function resetExtras(form){
     form.querySelectorAll('.repo').forEach((r, i)=>{ r.hidden = i > 0; });
     form.querySelectorAll('.add-repo').forEach(b=>{ b.hidden = false; });
-    form.querySelectorAll('.file-note').forEach(n=>{ n.hidden = true; delete n.dataset.key; });
   }
   document.querySelectorAll('.add-repo').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -1532,25 +1495,50 @@
       btn.hidden = !btn.closest('.form-row').querySelector('.repo[hidden]');
     });
   });
-  document.querySelectorAll('.file-btn input[type="file"]').forEach(input=>{
-    input.addEventListener('change', async ()=>{
-      const row = input.closest('.form-row');
-      const area = row.querySelector('textarea[name="ai_chat_text"]');
-      const note = row.querySelector('.file-note');
-      const file = input.files[0];
-      input.value = '';
-      if(!file) return;
-      let key = null;
-      try{
-        let text = await file.text();
-        const max = Number(area.maxLength) || 20000;
-        if(text.length > max){ text = text.slice(0, max); key = 'cut'; }
-        area.value = text;
-        area.dispatchEvent(new Event('input', { bubbles:true }));
-      }catch{ key = 'fail'; }
-      note.hidden = !key;
-      if(key){ note.dataset.key = key; note.textContent = fileMessages[key][lang]; } else delete note.dataset.key;
-    });
+
+  // ---------- drafts ----------
+  // Unsent answers are kept in this browser (localStorage), so leaving the page and coming back
+  // doesn't lose them. Cleared after a successful submit; drafts older than 30 days are dropped.
+  const DRAFT_DAYS = 30;
+  const draftKey = (form)=>'c4g-draft-' + form.id;
+  // Hidden inputs are left out unless marked data-draft (the mentor's picked projects).
+  const draftFields = (form)=>[...form.elements].filter(el=>el.name && el.name !== 'botcheck' && (el.type !== 'hidden' || 'draft' in el.dataset) && !['file', 'submit', 'button'].includes(el.type));
+  function saveDraft(form){
+    const values = {};
+    for(const el of draftFields(form)){
+      if(el.type === 'radio' || el.type === 'checkbox'){ if(el.checked) values[el.name] = el.value; }
+      else if(el.value.trim()) values[el.name] = el.value;
+    }
+    try{
+      if(Object.keys(values).length) localStorage.setItem(draftKey(form), JSON.stringify({ at: Date.now(), values }));
+      else localStorage.removeItem(draftKey(form));
+    }catch{}
+  }
+  function clearDraft(form){ try{ localStorage.removeItem(draftKey(form)); }catch{} }
+  function restoreDraft(form){
+    let draft = null;
+    try{ draft = JSON.parse(localStorage.getItem(draftKey(form)) || 'null'); }catch{}
+    if(!draft || typeof draft.values !== 'object' || !draft.values) return;
+    if(!(Date.now() - draft.at < DRAFT_DAYS * 864e5)){ clearDraft(form); return; }
+    for(const el of draftFields(form)){
+      const v = draft.values[el.name];
+      if(typeof v !== 'string') continue;
+      if(el.type === 'radio' || el.type === 'checkbox') el.checked = el.value === v;
+      else el.value = v;
+    }
+    // Show the extra project rows that have answers.
+    form.querySelectorAll('.repo').forEach((r, i)=>{ if(i > 0 && [...r.querySelectorAll('input,textarea')].some(el=>el.value)) r.hidden = false; });
+    form.querySelectorAll('.add-repo').forEach(b=>{ b.hidden = !b.closest('.form-row').querySelector('.repo[hidden]'); });
+    if(form.querySelector('.form-row.cond')) updateConditions(form);
+    form.dispatchEvent(new Event('draft-restored'));
+  }
+  document.querySelectorAll('.reg-form').forEach(form=>{
+    restoreDraft(form);
+    let timer;
+    const later = ()=>{ clearTimeout(timer); timer = setTimeout(()=>saveDraft(form), 300); };
+    form.addEventListener('input', later);
+    form.addEventListener('change', later);
+    addEventListener('pagehide', ()=>{ clearTimeout(timer); saveDraft(form); });
   });
 
   // ---------- registration forms ----------
@@ -1619,6 +1607,7 @@
         }
         if(!db.ok && !emailed) throw new Error('all destinations failed');
         form.reset();
+        clearDraft(form);
         resetExtras(form);
         if(form.querySelector('.form-row.cond')) updateConditions(form);
         form.querySelectorAll('.form-row.invalid').forEach(row=>setRowError(row, null));
@@ -1663,7 +1652,7 @@
     name.className = 'i18n'; name.dataset.he = h.dataset.he; name.dataset.en = h.dataset.en;
     name.textContent = lang === 'he' ? h.dataset.he : h.dataset.en;
     b.append(name);
-    b.addEventListener('click', ()=>{ b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); updatePick(); });
+    b.addEventListener('click', ()=>{ b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); updatePick(); b.dispatchEvent(new Event('change', { bubbles:true })); });
     projPick.append(b);
   });
   function pickProject(id){
@@ -1671,9 +1660,12 @@
     if(b) b.setAttribute('aria-pressed', 'true');
     updatePick();
   }
-  document.querySelectorAll('.mentor-this').forEach(btn=>{
-    btn.addEventListener('click', ()=>{ pickProject(btn.dataset.project); openForm('form-mentor'); });
-  });
+  // Projects picked in an unsent draft (restored into the hidden input) are shown as picked.
+  {
+    const saved = (document.querySelector('#form-mentor input[name="projects"]').value || '').split(',');
+    projPick.querySelectorAll('button').forEach(b=>{ if(saved.includes(b.dataset.project)) b.setAttribute('aria-pressed', 'true'); });
+    updatePick();
+  }
   document.getElementById('form-mentor').addEventListener('reset', ()=>{
     setTimeout(()=>{ projPick.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', 'false')); updatePick(); });
   });
