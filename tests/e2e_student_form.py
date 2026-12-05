@@ -335,6 +335,38 @@ with sync_playwright() as p:
     check(len(db_rows()) == n + 1, f'double click stored {len(db_rows()) - n} rows')
     page.context.close()
 
+    # ---- 7. "Found a problem?" side tab ----
+    print('[7] feedback tab')
+    fb_rows = lambda: json.load(urllib.request.urlopen(BASE + '/__test/feedback'))
+    for vp_name, vp in [('mobile', {'width': 375, 'height': 800}), ('desktop', {'width': 1280, 'height': 900})]:
+        page = new_page(vp); n = len(fb_rows())
+        tab = page.locator('#fbOpen')
+        check(tab.is_visible(), f'{vp_name}: feedback tab not visible')
+        box = tab.bounding_box()
+        check(box['x'] + box['width'] <= vp['width'] + 1 and box['width'] < 60, f'{vp_name}: feedback tab off-screen or too wide {box}')
+        check(page.evaluate('document.documentElement.scrollWidth') <= vp['width'], f'{vp_name}: feedback tab causes horizontal scroll')
+        tab.click(); page.wait_for_timeout(200)
+        dlg = page.locator('#fbDialog')
+        check(dlg.is_visible() and page.evaluate('document.activeElement.id') == 'fbMessage', f'{vp_name}: dialog not open or message not focused')
+        dlg.locator('button[type=submit]').click(); page.wait_for_timeout(200)
+        check(len(fb_rows()) == n and 'err' in dlg.locator('.fb-status').get_attribute('class'), f'{vp_name}: empty report was sent')
+        page.fill('#fbMessage', '<img src=x onerror="window.__xss=1"> הכפתור לא עובד')
+        page.fill('#fbContact', 'dana@example.com')
+        dlg.locator('button[type=submit]').click()
+        page.wait_for_function('document.querySelector("#fbDialog .fb-status.ok")', timeout=5000)
+        rows = fb_rows()
+        check(len(rows) == n + 1, f'{vp_name}: report not stored')
+        r = rows[-1]
+        check(r['message'] == '<img src=x onerror="window.__xss=1"> הכפתור לא עובד' and r['contact'] == 'dana@example.com', f'{vp_name}: stored report wrong {r}')
+        check(r['lang'] == 'he' and r['viewport'] == f"{vp['width']}x{vp['height']}" and r['page'].startswith('/'), f'{vp_name}: context wrong {r}')
+        check(page.locator('#fbMessage').input_value() == '', f'{vp_name}: dialog not cleared after sending')
+        page.keyboard.press('Escape'); page.wait_for_timeout(200)
+        check(not dlg.is_visible(), f'{vp_name}: Escape does not close the dialog')
+        page.click('#langBtnText'); tab.click(); page.wait_for_timeout(200)
+        check(page.locator('#fbTitle').inner_text().startswith('Found a problem'), f'{vp_name}: dialog not in English')
+        check(not page.errors and not page.evaluate('window.__xss'), f'{vp_name}: errors {page.errors}')
+        page.context.close()
+
     browser.close()
 
 srv.terminate()

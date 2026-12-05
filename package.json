@@ -6,7 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/api.test.mjs tests/coordinator.test.mjs",
+    "test": "node --test tests/api.test.mjs tests/coordinator.test.mjs tests/feedback.test.mjs",
     "test:e2e": "uv run -q --with playwright python tests/e2e_student_form.py",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",

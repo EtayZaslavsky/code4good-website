@@ -136,4 +136,20 @@ export const coordinatorQuestions = pgTable('coordinator_questions', {
   index('coordinator_questions_ip_idx').on(t.ip_hash, t.created_at),
 ]);
 
+// "Found a problem? Tell us" (the side button on every page): lib/feedback.js.
+export const siteFeedback = pgTable('site_feedback', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  created_at: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  message: varchar('message', { length: 2000 }).notNull(),
+  contact: varchar('contact', { length: 254 }),
+  page: varchar('page', { length: 300 }),
+  lang: varchar('lang', { length: 2 }),
+  viewport: varchar('viewport', { length: 20 }),
+  user_agent: varchar('user_agent', { length: 300 }),
+  ip_hash: varchar('ip_hash', { length: 64 }),
+}, (t) => [
+  index('site_feedback_created_idx').on(t.created_at),
+  index('site_feedback_ip_idx').on(t.ip_hash, t.created_at),
+]);
+
 export const TABLES = { student: students, teamlead: teamLeads, ngo: ngos, mentor: mentors };

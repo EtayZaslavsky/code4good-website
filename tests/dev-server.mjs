@@ -14,6 +14,7 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import Anthropic from '@anthropic-ai/sdk';
 import { handleRegistration } from '../lib/registration.js';
 import { handleAsk } from '../lib/coordinator.js';
+import { handleFeedback } from '../lib/feedback.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const client = new PGlite();
@@ -47,6 +48,12 @@ const server = http.createServer(async (req, res) => {
       const r = await handleAsk({ method: req.method, headers: req.headers, body: raw, ip: req.headers['x-test-ip'] }, db, { client: coordinatorClient });
       return send(r.status, r.body);
     }
+    if (url.pathname === '/api/feedback') {
+      let raw = ''; for await (const c of req) raw += c;
+      const r = await handleFeedback({ method: req.method, headers: req.headers, body: raw, ip: req.headers['x-test-ip'] }, db);
+      return send(r.status, r.body);
+    }
+    if (url.pathname === '/__test/feedback') return send(200, (await client.query('select * from site_feedback order by id')).rows);
     if (url.pathname === '/__test/questions') return send(200, (await client.query('select * from coordinator_questions order by id')).rows);
     // All rows from every form table, oldest first, each tagged with its form.
     if (url.pathname === '/__test/rows') {
