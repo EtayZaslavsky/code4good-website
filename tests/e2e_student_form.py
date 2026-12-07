@@ -285,7 +285,17 @@ with sync_playwright() as p:
                 if n > 1: f.locator('.add-repo').click()
                 f.locator(f'[name="repo_{n}_url"]').fill(url); f.locator(f'[name="repo_{n}_desc"]').fill(desc)
         else:
-            for el in f.locator('input[required], textarea[required]').all(): el.fill('0501234567' if el.get_attribute('type') == 'tel' else '<b>בדיקה</b>')
+            for el in f.locator('input[required], textarea[required]').all():
+                kind = el.get_attribute('type')
+                el.fill('0501234567' if kind == 'tel' else 'https://www.linkedin.com/in/test' if kind == 'url' else '<b>בדיקה</b>')
+            # pick two projects; they survive leaving the page as part of the draft
+            check(page.locator('.mentor-this').count() == 0, 'removed "mentor this project" buttons are back')
+            check(page.locator('#terminal, .challenge-row, [name^="challenge_"]').count() == 0, 'the agent challenge is on main')
+            f.locator('#projPick button[data-project="hagal"]').click()
+            f.locator('#projPick button[data-project="iolr"]').click(); page.wait_for_timeout(400)
+            page.reload(); page.click(f'a[href="#{fid}"]'); page.wait_for_timeout(300)
+            check(f.locator('#projPick button[aria-pressed="true"]').count() == 2, 'picked projects not restored from the draft')
+            f.locator('input[name="teach_class"][value="yes"]').check()
         submit_and_wait(page, f)
         check('ok' in f.locator('.form-status').get_attribute('class'), f'{fid} failed')
         last = db_rows()[-1]
@@ -298,6 +308,9 @@ with sync_playwright() as p:
                 check(last.get(field) == expected, f'{fid}: column {field} = {last.get(field)!r}, expected {expected!r}')
             expected_repos = [{'url': u, 'description': d} for u, d in repos]
             check(last.get('repos') == expected_repos, f'{fid}: repos = {last.get("repos")!r}')
+        else:
+            check(sorted(last.get('projects') or []) == ['hagal', 'iolr'] and last.get('teach_class') is True,
+                  f'{fid}: mentor picks not stored: {last.get("projects")!r} {last.get("teach_class")!r}')
         page.context.close()
 
     # ---- 6. double click stores once ----
@@ -306,6 +319,38 @@ with sync_playwright() as p:
     fill(f, make_sample(combos[0])); f.locator('button[type=submit]').dblclick(); page.wait_for_timeout(1000)
     check(len(db_rows()) == n + 1, f'double click stored {len(db_rows()) - n} rows')
     page.context.close()
+
+    # ---- 7. "Found a problem?" side tab ----
+    print('[7] feedback tab')
+    fb_rows = lambda: json.load(urllib.request.urlopen(BASE + '/__test/feedback'))
+    for vp_name, vp in [('mobile', {'width': 375, 'height': 800}), ('desktop', {'width': 1280, 'height': 900})]:
+        page = new_page(vp); n = len(fb_rows())
+        tab = page.locator('#fbOpen')
+        check(tab.is_visible(), f'{vp_name}: feedback tab not visible')
+        box = tab.bounding_box()
+        check(box['x'] + box['width'] <= vp['width'] + 1 and box['width'] < 60, f'{vp_name}: feedback tab off-screen or too wide {box}')
+        check(page.evaluate('document.documentElement.scrollWidth') <= vp['width'], f'{vp_name}: feedback tab causes horizontal scroll')
+        tab.click(); page.wait_for_timeout(200)
+        dlg = page.locator('#fbDialog')
+        check(dlg.is_visible() and page.evaluate('document.activeElement.id') == 'fbMessage', f'{vp_name}: dialog not open or message not focused')
+        dlg.locator('button[type=submit]').click(); page.wait_for_timeout(200)
+        check(len(fb_rows()) == n and 'err' in dlg.locator('.fb-status').get_attribute('class'), f'{vp_name}: empty report was sent')
+        page.fill('#fbMessage', '<img src=x onerror="window.__xss=1"> הכפתור לא עובד')
+        page.fill('#fbContact', 'dana@example.com')
+        dlg.locator('button[type=submit]').click()
+        page.wait_for_function('document.querySelector("#fbDialog .fb-status.ok")', timeout=5000)
+        rows = fb_rows()
+        check(len(rows) == n + 1, f'{vp_name}: report not stored')
+        r = rows[-1]
+        check(r['message'] == '<img src=x onerror="window.__xss=1"> הכפתור לא עובד' and r['contact'] == 'dana@example.com', f'{vp_name}: stored report wrong {r}')
+        check(r['lang'] == 'he' and r['viewport'] == f"{vp['width']}x{vp['height']}" and r['page'].startswith('/'), f'{vp_name}: context wrong {r}')
+        check(page.locator('#fbMessage').input_value() == '', f'{vp_name}: dialog not cleared after sending')
+        page.keyboard.press('Escape'); page.wait_for_timeout(200)
+        check(not dlg.is_visible(), f'{vp_name}: Escape does not close the dialog')
+        page.click('#langBtnText'); tab.click(); page.wait_for_timeout(200)
+        check(page.locator('#fbTitle').inner_text().startswith('Found a problem'), f'{vp_name}: dialog not in English')
+        check(not page.errors and not page.evaluate('window.__xss'), f'{vp_name}: errors {page.errors}')
+        page.context.close()
 
     browser.close()
 

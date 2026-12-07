@@ -43,6 +43,34 @@
       "when": 1796494257509,
       "tag": "0005_masters_track_least_interested",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796494258509,
+      "tag": "0006_smooth_masque",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796494259509,
+      "tag": "0007_military_albert_cleary",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796494260509,
+      "tag": "0008_careful_terrax",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796514192499,
+      "tag": "0009_challenge_human",
+      "breakpoints": true
     }
   ]
 }

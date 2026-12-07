@@ -54,6 +54,15 @@ const applicationFields = ({ required = false } = {}) => {
     ai_chat_url: varchar('ai_chat_url', { length: 500 }),
     ai_chat_text: varchar('ai_chat_text', { length: 20000 }),
     anything_else: varchar('anything_else', { length: 3000 }),
+    // The AI-agent challenge from the site's terminal: solved (answer checked by the API), the
+    // provider-hosted share link of the AI session, what they'd change in the agent's setup (harness;
+    // until December 2026 this column held "one rule you'd add"), and which part they'd keep from AI.
+    challenge_solved: boolean('challenge_solved'),
+    challenge_share_url: varchar('challenge_share_url', { length: 500 }),
+    challenge_rule: varchar('challenge_rule', { length: 1000 }),
+    challenge_human: varchar('challenge_human', { length: 1000 }),
+    // Their "ask the coordinator" session id: join to coordinator_questions.session_id to read their questions.
+    coordinator_session: varchar('coordinator_session', { length: 36 }),
   };
 };
 const grade = (col) => smallint(col);
@@ -64,6 +73,7 @@ const applicationChecks = (t) => [
   check('links_http', sql`${t.links} ~* '^https?://'`),
   check('cv_link_http', sql`${t.cv_link} ~* '^https?://'`),
   check('ai_chat_url_http', sql`${t.ai_chat_url} ~* '^https?://'`),
+  check('challenge_share_url_https', sql`${t.challenge_share_url} ~* '^https://'`),
 ];
 
 export const students = pgTable('student_registrations', {
@@ -104,10 +114,45 @@ export const ngos = pgTable('ngo_registrations', {
 export const mentors = pgTable('mentor_registrations', {
   ...common(),
   email: varchar('email', { length: 254 }),
-  expertise: varchar('expertise', { length: 300 }),
+  expertise: varchar('expertise', { length: 300 }), // "what I'm best at"
   availability: mentorAvailability('availability'),
   links: varchar('links', { length: 500 }),
+  // 2027 projects they'd like to mentor (lib/registration.js MENTOR_PROJECTS), e.g. ["hagal", "iolr"].
+  projects: jsonb('projects').$type(),
+  // Would they give a class at the team lead training in February?
+  teach_class: boolean('teach_class'),
   ...meta(),
 }, (t) => [index('mentor_registrations_ip_idx').on(t.ip_hash, t.created_at)]);
+
+// Questions candidates asked the simulated NGO coordinator in the site's terminal (lib/coordinator.js).
+// Not a registration form, so it isn't in TABLES.
+export const coordinatorQuestions = pgTable('coordinator_questions', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  created_at: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  session_id: varchar('session_id', { length: 36 }).notNull(),
+  question: varchar('question', { length: 500 }).notNull(),
+  answer: varchar('answer', { length: 4000 }).notNull(),
+  model: varchar('model', { length: 60 }),
+  ip_hash: varchar('ip_hash', { length: 64 }),
+}, (t) => [
+  index('coordinator_questions_session_idx').on(t.session_id, t.id),
+  index('coordinator_questions_ip_idx').on(t.ip_hash, t.created_at),
+]);
+
+// "Found a problem? Tell us" (the side button on every page): lib/feedback.js.
+export const siteFeedback = pgTable('site_feedback', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  created_at: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  message: varchar('message', { length: 2000 }).notNull(),
+  contact: varchar('contact', { length: 254 }),
+  page: varchar('page', { length: 300 }),
+  lang: varchar('lang', { length: 2 }),
+  viewport: varchar('viewport', { length: 20 }),
+  user_agent: varchar('user_agent', { length: 300 }),
+  ip_hash: varchar('ip_hash', { length: 64 }),
+}, (t) => [
+  index('site_feedback_created_idx').on(t.created_at),
+  index('site_feedback_ip_idx').on(t.ip_hash, t.created_at),
+]);
 
 export const TABLES = { student: students, teamlead: teamLeads, ngo: ngos, mentor: mentors };

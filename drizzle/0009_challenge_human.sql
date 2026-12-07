@@ -1,0 +1,2 @@
+ALTER TABLE "student_registrations" ADD COLUMN IF NOT EXISTS "challenge_human" varchar(1000);--> statement-breakpoint
+ALTER TABLE "teamlead_registrations" ADD COLUMN IF NOT EXISTS "challenge_human" varchar(1000);
