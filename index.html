@@ -532,7 +532,9 @@
     background:var(--bg);color:var(--teal-600);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;
     box-shadow:var(--shadow-sm);transition:padding .2s ease,background .2s ease;
   }
-  .fb-tab:hover,.fb-tab:focus-visible{background:var(--teal-50);padding-left:12px;}
+  /* The grow-on-hover effect only where there is a real pointer: on touch screens a tap would "stick" it. */
+  @media (hover:hover){ .fb-tab:hover{background:var(--teal-50);padding-left:12px;} }
+  .fb-tab:focus-visible{background:var(--teal-50);}
   .fb-dialog{
     margin:auto;border:0;border-radius:var(--radius);padding:24px;width:min(420px,calc(100vw - 32px));
     box-shadow:var(--shadow-lg);color:var(--ink);background:var(--bg);
@@ -551,7 +553,11 @@
   .fb-actions{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap;}
   .fb-status{font-size:.85rem;font-weight:600;}
   .fb-status.ok{color:var(--teal-600);} .fb-status.err{color:#b91c1c;}
-  @media (max-width:640px){ .fb-tab{font-size:.72rem;padding:10px 6px;} }
+  /* Phones: anchor to the bottom instead of the middle. "50%" of the screen changes whenever the
+     browser's address bar shows or hides, which made the tab jump while scrolling. */
+  @media (max-width:640px){
+    .fb-tab{font-size:.72rem;padding:10px 6px;top:auto;bottom:calc(96px + env(safe-area-inset-bottom));transform:none;transition:background .2s ease;}
+  }
   @media (prefers-reduced-motion:reduce){ .fb-tab{transition:none;} }
 </style>
 </head>
@@ -1282,8 +1288,6 @@
     <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
     <label for="fbMessage" class="i18n" data-he="מה קרה?" data-en="What happened?">מה קרה?</label>
     <textarea id="fbMessage" name="message" maxlength="2000" dir="auto" required></textarea>
-    <label for="fbContact" class="i18n" data-he="אימייל או טלפון, אם תרצו שנחזור אליכם" data-en="Email or phone, if you'd like us to get back to you">אימייל או טלפון, אם תרצו שנחזור אליכם</label>
-    <input type="text" id="fbContact" name="contact" maxlength="254" dir="ltr" autocomplete="email">
     <div class="fb-actions">
       <button type="submit" class="btn btn-primary"><span class="i18n" data-he="שליחה" data-en="Send">שליחה</span></button>
       <span class="fb-status" role="status" aria-live="polite"></span>
@@ -2147,7 +2151,7 @@
         const res = await fetch('/api/feedback', {
           method:'POST', headers:{ 'Content-Type':'application/json' },
           body: JSON.stringify({
-            message: form.message.value, contact: form.contact.value,
+            message: form.message.value,
             page: (location.pathname + location.hash).slice(0, 300), lang,
             viewport: `${innerWidth}x${innerHeight}`,
             ...(form.botcheck.checked ? { botcheck: 'on' } : {}),
